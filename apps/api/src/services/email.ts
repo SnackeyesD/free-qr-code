@@ -8,22 +8,32 @@ async function postToEmailWorker(
   label: string,
 ): Promise<void> {
   try {
+    if (!env.EMAIL_API_KEY) {
+      console.error(`Envoi email ${label} ignoré: EMAIL_API_KEY non configurée`);
+      return;
+    }
     const body = JSON.stringify(payload);
-     const headers = { "Content-Type": "application/json" };
-     const response = env.EMAIL_WORKER
-       ? await env.EMAIL_WORKER.fetch(`https://internal${path}`, {
-           method: "POST",
-           headers,
-           body,
-         })
-       : await (async () => {
-           if (!env.EMAIL_WORKER_URL) {
-             console.error(`Envoi email ${label} ignoré: ni binding ni EMAIL_WORKER_URL`);
-             return null;
-           }
-           return fetch(`${env.EMAIL_WORKER_URL}${path}`, { method: "POST", headers, body });
-         })();
-    if (!response) return;
+    const headers = {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${env.EMAIL_API_KEY}`,
+    };
+    let response: Response;
+    if (env.EMAIL_WORKER) {
+      response = await env.EMAIL_WORKER.fetch(`https://internal${path}`, {
+        method: "POST",
+        headers,
+        body,
+      });
+    } else if (env.EMAIL_WORKER_URL) {
+      response = await fetch(`${env.EMAIL_WORKER_URL}${path}`, {
+        method: "POST",
+        headers,
+        body,
+      });
+    } else {
+      console.error(`Envoi email ${label} ignoré: ni binding ni EMAIL_WORKER_URL`);
+      return;
+    }
     if (!response.ok) {
       const errorText = await response.text();
       console.error(

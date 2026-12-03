@@ -27,6 +27,7 @@ export interface AppEnv {
     FRONTEND_URL: String;
     EMAIL_WORKER_URL?: string;
     EMAIL_WORKER?: Fetcher;
+    EMAIL_API_KEY?: string;
     ACCESS_TOKEN_TTL_SECONDS: string;
     REFRESH_TOKEN_TTL_DAYS: string;
     RATE_LIMIT_WINDOW_SECONDS: string;
