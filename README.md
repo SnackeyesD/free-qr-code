@@ -11,7 +11,7 @@
   <img src="https://img.shields.io/badge/pnpm-workspaces-f69220?logo=pnpm" alt="pnpm">
 </p>
 
-**Live demo:** [free-qr-code-saas.getcongo.com](https://free-qr-code-saas.getcongo.com/) · **API:** [free-qr-api.messiasayi.workers.dev](https://free-qr-api.messiasayi.workers.dev/) · Interface: 🇫🇷 French market
+**Live demo:** [free-qr-code-saas.getcongo.com](https://free-qr-code-saas.getcongo.com/) · **API:** [free-qr-api.messiasayi.workers.dev](https://free-qr-api.messiasayi.workers.dev/) · **Code source (MIT):** [github.com/SnackeyesD/free-qr-code](https://github.com/SnackeyesD/free-qr-code) · Interface: 🇫🇷 French market
 
 ---
 
@@ -79,8 +79,11 @@ free-qr-code/
 │   │   │   └── 007_modeles_publics.sql # presets de design publics de la galerie
 │   │   └── wrangler.toml            # Config Cloudflare Worker (+ [[services]] email)
 │   └── web/               # Frontend React + Vite
+│       ├── scripts/prerender.mjs    # Prérendu build des pages publiques, 404 et app.html
 │       ├── src/
 │       │   ├── App.tsx              # Router principal (public / dashboard / admin)
+│       │   ├── prerender.tsx        # Rendu SSR de build (MemoryRouter + App)
+│       │   ├── seo/                 # metadata.ts, renderHead.ts, applySeo.ts, SeoManager.tsx
 │       │   ├── lib/                 # api.ts (axios + refresh auto), qrApi.ts,
 │       │   │                        #   userApi.ts, qrPreview.ts, apiKeysApi.ts,
 │       │   │                        #   dashboardApi.ts, adminApi.ts, sessionsApi.ts, qrForm.ts,
@@ -97,7 +100,7 @@ free-qr-code/
 │       │   │                        #   dashboard QR (list/create/detail/edit/stats/routage),
 │       │   │                        #   templates, api-keys, settings, sessions, admin…
 │       │   └── layouts/             # PublicLayout, DashboardLayout (+ AdminGuard)
-│       ├── public/                  # logo.svg, robots.txt, sitemap.xml
+│       ├── public/                  # logo.svg, robots.txt, sitemap.xml, og-image.png, .htaccess
 │       ├── package.json
 │       └── vite.config.ts
 ├── packages/
@@ -361,7 +364,7 @@ Plans d'implémentation opérationnels dans [`doc/`](./doc) (preview QR, landing
 - **Images R2 signées** : `GET /r2/users/:userId/qrcodes/:filename` exige une URL signée (`?exp=&sig=`, HMAC-SHA256, TTL 7 jours, re-signée à chaque lecture d'un QR). Clé : `R2_SIGNING_SECRET` (secret Cloudflare), repli sur `JWT_ACCESS_SECRET`. Les URLs directes `R2_PUBLIC_URL` (hors worker) ne sont pas signables — à éviter si la confidentialité des images compte.
 - **Consentement marketing optionnel** à l'inscription (`RegisterPage`) : conforme RGPD, modifiable à tout moment dans Paramètres.
 - **Emails** : compte Resend en test tant que le domaine d'envoi n'est pas vérifié (seul l'email propriétaire reçoit) ; worker email externe requis (`/api/sendVerification`, `/api/sendReset`).
-- **SEO** : pré-rendu statique des pages publiques recommandé (SPA sur hébergement mutualisé) ; `robots.txt` + `sitemap.xml` déjà dans `public/`.
+- **SEO** : les pages publiques `/`, `/features`, `/pricing`, `/legal/privacy` et `/legal/terms` sont prérendues au build (`scripts/prerender.mjs`) avec titre, description, canonical, OG/Twitter et JSON-LD par route ; `robots.txt`, `sitemap.xml`, `og-image.png`, `404.html` et `.htaccess` (HTTPS 301, URLs propres, vraies 404, fallback SPA privé) complètent le dispositif. Détail et vérifications : [`doc/SEO_2026-12-26.md`](./doc/SEO_2026-12-26.md).
 
 ---
 
@@ -375,4 +378,6 @@ Plans d'implémentation opérationnels dans [`doc/`](./doc) (preview QR, landing
 
 ## Licence
 
-Projet privé — tous droits réservés.
+Projet open source distribué sous licence [MIT](./LICENSE).
+
+Dépôt GitHub : [SnackeyesD/free-qr-code](https://github.com/SnackeyesD/free-qr-code) — contributions, signalements et demandes d’entretien entreprises bienvenus.

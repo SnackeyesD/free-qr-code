@@ -22,7 +22,7 @@ const adminItems = [
 ];
 
 export function DashboardLayout() {
-  const { user, isLoading, logout } = useAuth();
+  const { user, isLoading, authReady, logout } = useAuth();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -45,7 +45,7 @@ export function DashboardLayout() {
     };
   }, [menuOpen]);
 
-  if (isLoading) {
+  if (!authReady || isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center" aria-busy="true">
         <p>Chargement…</p>
@@ -172,9 +172,9 @@ export function DashboardLayout() {
 }
 
 export function AdminGuard({ children }: { children: ReactNode }) {
-  const { user, isLoading } = useAuth();
+  const { user, isLoading, authReady } = useAuth();
 
-  if (isLoading) {
+  if (!authReady || isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center" aria-busy="true">
         <p>Chargement…</p>

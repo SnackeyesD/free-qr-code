@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { HeroShowcase } from '@/components/HeroShowcase';
 import { useReveal } from '@/hooks/useReveal';
+import { GITHUB_NEW_ISSUE_URL, GITHUB_URL } from '@/seo/metadata';
 
 const PRIMARY_CTA = 'Créer mon premier QR';
 
@@ -57,7 +58,7 @@ function Reveal({
 
 function CountUp({ to, suffix = '' }: { to: number; suffix?: string }) {
   const { ref, visible } = useReveal<HTMLSpanElement>();
-  const [value, setValue] = useState(0);
+  const [value, setValue] = useState(to);
 
   useEffect(() => {
     if (!visible) return;
@@ -65,6 +66,7 @@ function CountUp({ to, suffix = '' }: { to: number; suffix?: string }) {
       setValue(to);
       return;
     }
+    setValue(0);
     const duration = 700;
     const start = performance.now();
     let raf = 0;
@@ -206,6 +208,14 @@ const FAQS = [
     q: 'Puis-je créer des QR depuis mes propres outils ?',
     a: 'Oui, avec les clés API : permissions fines par usage (lecture, création, suppression, stats) et révocation en un clic.',
   },
+  {
+    q: 'Y a-t-il des modèles prêts à l’emploi ?',
+    a: 'Oui. Une galerie de modèles publics est disponible dans le tableau de bord pour les personnes ayant créé un compte : chaque modèle préremplit le type de contenu et le style du QR, sans fournir le contenu à votre place.',
+  },
+  {
+    q: 'Et pour les entreprises ?',
+    a: 'Le service reste gratuit pour le grand public. Pour les entreprises, nous proposons un entretien dédié afin de comprendre les usages, le volume et les besoins d’intégration. L’échange se fait via GitHub.',
+  },
 ];
 
 export default function LandingPage() {
@@ -227,7 +237,7 @@ export default function LandingPage() {
               QR codes statiques &amp; dynamiques
             </p>
             <h1 className="mt-4 text-4xl font-bold tracking-tight text-gray-900 motion-safe:animate-fade-up motion-safe:[animation-delay:60ms] sm:text-5xl">
-              Changez la destination de vos QR codes sans les réimprimer
+              Générateur de QR code gratuit : changez la destination sans réimprimer
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-8 text-gray-600 motion-safe:animate-fade-up motion-safe:[animation-delay:120ms]">
               Créez des QR codes à vos couleurs, modifiez leur cible à tout moment
@@ -393,6 +403,60 @@ export default function LandingPage() {
             ))}
           </div>
         </Reveal>
+      </section>
+
+      {/* Entreprises et projet open source */}
+      <section className="border-t border-gray-200 bg-white">
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:px-8">
+          <div className="rounded-2xl border border-gray-200 bg-gray-50 p-8">
+            <p className="text-sm font-semibold uppercase tracking-widest text-indigo-600">
+              Entreprises
+            </p>
+            <h2 className="mt-3 text-2xl font-bold tracking-tight text-gray-900">
+              Un usage professionnel mérite un entretien
+            </h2>
+            <p className="mt-4 leading-7 text-gray-600">
+              Free QR Code reste gratuit pour le grand public. Pour les
+              entreprises, chaque besoin mérite un échange : volume,
+              intégration, organisation ou accompagnement. Prenons le temps
+              d’un entretien pour y voir clair.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center gap-4">
+              <a
+                href={`${GITHUB_NEW_ISSUE_URL}?title=${encodeURIComponent('Demande d’entretien entreprise')}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-md bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-500"
+              >
+                Demander un entretien
+                <ArrowIcon />
+              </a>
+              <Link to="/pricing#entreprises" className="text-sm font-semibold text-gray-900 transition-colors hover:text-indigo-600">
+                Voir la page Tarifs
+              </Link>
+            </div>
+          </div>
+          <div className="rounded-2xl border border-gray-200 bg-gray-900 p-8 text-white">
+            <p className="text-sm font-semibold uppercase tracking-widest text-indigo-300">
+              Open source
+            </p>
+            <h2 className="mt-3 text-2xl font-bold tracking-tight">
+              Le code est ouvert, les idées aussi
+            </h2>
+            <p className="mt-4 leading-7 text-gray-300">
+              Free QR Code est publié sous licence MIT. Consultez le code,
+              proposez une amélioration ou soutenez le projet sur GitHub.
+            </p>
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-white transition-colors hover:text-indigo-300"
+            >
+              Voir le projet sur GitHub <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
       </section>
 
       {/* CTA final — même libellé, même destination */}

@@ -1,8 +1,13 @@
 import { lazy, Suspense } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route } from 'react-router-dom';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { DashboardLayout, AdminGuard } from '@/layouts/DashboardLayout';
 import LandingPage from '@/pages/LandingPage';
+import FeaturesPage from '@/pages/FeaturesPage';
+import PricingPage from '@/pages/PricingPage';
+import PrivacyPage from '@/pages/PrivacyPage';
+import TermsPage from '@/pages/TermsPage';
+import NotFoundPage from '@/pages/NotFoundPage';
 
 const LoginPage = lazy(() => import('@/pages/LoginPage'));
 const RegisterPage = lazy(() => import('@/pages/RegisterPage'));
@@ -29,12 +34,7 @@ const AdminTemplatesPage = lazy(() => import('@/pages/AdminTemplatesPage'));
 const AdminUsersPage = lazy(() => import('@/pages/AdminUsersPage'));
 const AdminCampaignCreatePage = lazy(() => import('@/pages/AdminCampaignCreatePage'));
 const AdminMetricsPage = lazy(() => import('@/pages/AdminMetricsPage'));
-const FeaturesPage = lazy(() => import('@/pages/FeaturesPage'));
-const PricingPage = lazy(() => import('@/pages/PricingPage'));
-const PrivacyPage = lazy(() => import('@/pages/PrivacyPage'));
-const TermsPage = lazy(() => import('@/pages/TermsPage'));
 const FichePubliquePage = lazy(() => import('@/pages/FichePubliquePage'));
-const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 const ForbiddenPage = lazy(() => import('@/pages/ForbiddenPage'));
 const UnauthorizedPage = lazy(() => import('@/pages/UnauthorizedPage'));
 const ServerErrorPage = lazy(() => import('@/pages/ServerErrorPage'));
@@ -62,6 +62,7 @@ export default function App() {
           <Route path="/verify-email" element={<VerifyEmailPage />} />
           <Route path="/legal/privacy" element={<PrivacyPage />} />
           <Route path="/legal/terms" element={<TermsPage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
 
         <Route path="/dashboard" element={<DashboardLayout />}>
@@ -104,7 +105,6 @@ export default function App() {
         <Route path="/403" element={<PublicLayout><ForbiddenPage /></PublicLayout>} />
         <Route path="/500" element={<PublicLayout><ServerErrorPage /></PublicLayout>} />
         <Route path="/404" element={<PublicLayout><NotFoundPage /></PublicLayout>} />
-        <Route path="*" element={<Navigate to="/404" replace />} />
       </Routes>
     </Suspense>
   );

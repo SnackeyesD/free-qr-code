@@ -1,6 +1,7 @@
 import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { Logo } from '@/components/Logo';
+import { GITHUB_URL } from '@/seo/metadata';
 
 export function PublicLayout({ children }: { children?: React.ReactNode }) {
   const { user, isLoading } = useAuth();
@@ -64,10 +65,22 @@ export function PublicLayout({ children }: { children?: React.ReactNode }) {
         {children || <Outlet />}
       </main>
       <footer className="border-t border-gray-200 bg-white py-6">
-        <div className="mx-auto max-w-7xl px-4 text-center text-sm text-gray-500">
-          © {new Date().getFullYear()} Free QR Code —{' '}
-          <Link to="/legal/privacy" className="hover:text-indigo-600">Confidentialité</Link> —{' '}
-          <Link to="/legal/terms" className="hover:text-indigo-600">Conditions</Link>
+        <div className="mx-auto flex max-w-7xl flex-col items-center gap-3 px-4 text-center text-sm text-gray-500 sm:flex-row sm:justify-between sm:text-left">
+          <p>© {new Date().getFullYear()} Free QR Code</p>
+          <nav aria-label="Liens de pied de page" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+            <Link to="/features" className="hover:text-indigo-600">Fonctionnalités</Link>
+            <Link to="/pricing" className="hover:text-indigo-600">Tarifs</Link>
+            <Link to="/legal/privacy" className="hover:text-indigo-600">Confidentialité</Link>
+            <Link to="/legal/terms" className="hover:text-indigo-600">Conditions</Link>
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-gray-700 hover:text-indigo-600"
+            >
+              GitHub — contribuer au projet
+            </a>
+          </nav>
         </div>
       </footer>
     </div>

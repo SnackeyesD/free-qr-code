@@ -1,0 +1,74 @@
+# Free QR Code — SEO technique et routes publiques prérendues.
+# Le host sert les fichiers de dist/ (Vite build + prerender.mjs).
+
+Options -MultiViews
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # 1) HTTPS obligatoire (redirection 301 unique, query string conservée).
+  RewriteCond %{HTTPS} !=on
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L,QSA]
+
+  # 2) Accès direct aux fichiers HTML internes : URL propre uniquement.
+  RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
+  RewriteRule ^index\.html$ https://%{HTTP_HOST}/ [R=301,L]
+
+  RewriteCond %{THE_REQUEST} \s/+app\.html[\s?] [NC]
+  RewriteRule ^app\.html$ https://%{HTTP_HOST}/ [R=301,L]
+
+  RewriteCond %{THE_REQUEST} \s/+features\.html[\s?] [NC]
+  RewriteRule ^features\.html$ https://%{HTTP_HOST}/features [R=301,L]
+
+  RewriteCond %{THE_REQUEST} \s/+pricing\.html[\s?] [NC]
+  RewriteRule ^pricing\.html$ https://%{HTTP_HOST}/pricing [R=301,L]
+
+  RewriteCond %{THE_REQUEST} \s/+legal-privacy\.html[\s?] [NC]
+  RewriteRule ^legal-privacy\.html$ https://%{HTTP_HOST}/legal/privacy [R=301,L]
+
+  RewriteCond %{THE_REQUEST} \s/+legal-terms\.html[\s?] [NC]
+  RewriteRule ^legal-terms\.html$ https://%{HTTP_HOST}/legal/terms [R=301,L]
+
+  # 3) Slash final interdit sur les routes publiques indexables.
+  RewriteRule ^(features|pricing|legal/privacy|legal/terms)/$ https://%{HTTP_HOST}/$1 [R=301,L]
+
+  # 4) Pages publiques prérendues.
+  RewriteRule ^$ /index.html [L]
+  RewriteRule ^features$ /features.html [L]
+  RewriteRule ^pricing$ /pricing.html [L]
+  RewriteRule ^legal/privacy$ /legal-privacy.html [L]
+  RewriteRule ^legal/terms$ /legal-terms.html [L]
+
+  # 5) Application SPA privée / dynamique : shell sans contenu indexable.
+  RewriteRule ^(dashboard|admin)(/.*)?$ /app.html [L]
+  RewriteRule ^(login|register|forgot-password|verify-email)/?$ /app.html [L]
+  RewriteRule ^reset-password(/.*)?$ /app.html [L]
+  RewriteRule ^d/[^/]+$ /app.html [L]
+  RewriteRule ^(401|403|500)/?$ /app.html [L]
+
+  # 6) Fichiers statiques réels uniquement. Un asset absent ne doit jamais
+  #    renvoyer le HTML du SPA.
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteRule ^ - [L]
+  RewriteRule ^assets(/.*)?$ - [R=404,L]
+
+  # 7) Toute autre URL est une vraie 404.
+  RewriteRule ^ - [R=404,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  <FilesMatch "\.(js|css|map)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.(html|xml|txt)$">
+    Header set Cache-Control "no-cache, max-age=0, must-revalidate"
+  </FilesMatch>
+  <Files "app.html">
+    Header set X-Robots-Tag "noindex, nofollow"
+  </Files>
+  <Files "404.html">
+    Header set X-Robots-Tag "noindex, nofollow"
+  </Files>
+  Header always set X-Content-Type-Options "nosniff"
+</IfModule>

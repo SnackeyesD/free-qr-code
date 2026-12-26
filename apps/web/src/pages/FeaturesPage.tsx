@@ -70,6 +70,10 @@ const FEATURES = [
     title: 'API et clés à permissions',
     text: 'Créez, listez et gérez vos QR depuis vos propres outils avec des clés API à permissions fines, révocables en un clic.',
   },
+  {
+    title: 'Galerie de modèles publics',
+    text: 'Des designs prêts à l’emploi, réservés aux titulaires d’un compte : le type de contenu et le style du QR sont préremplis.',
+  },
 ];
 
 const STEPS = [

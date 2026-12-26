@@ -6,6 +6,7 @@ import { api } from '@/lib/api';
 interface AuthContextValue {
   user: User | null;
   isLoading: boolean;
+  authReady: boolean;
   login: (data: LoginInput) => Promise<void>;
   register: (data: UserInput) => Promise<void>;
   logout: () => Promise<void>;
@@ -21,23 +22,32 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  // État initial déterministe (visiteur déconnecté) pour que le prérendu et
+  // l'hydratation produisent le même HTML. La vérification du token démarre
+  // après le montage ; les routes privées attendent `authReady`.
+  const [isLoading, setIsLoading] = useState(false);
+  const [authReady, setAuthReady] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
     const accessToken = localStorage.getItem('accessToken');
     if (!accessToken) {
+      setAuthReady(true);
       setIsLoading(false);
       return;
     }
 
+    setIsLoading(true);
     api
       .get<User>('/me')
       .then((res) => setUser(res.data))
       .catch(() => {
         localStorage.removeItem('accessToken');
       })
-      .finally(() => setIsLoading(false));
+      .finally(() => {
+        setAuthReady(true);
+        setIsLoading(false);
+      });
   }, []);
 
   const login = useCallback(async (data: LoginInput) => {
@@ -62,8 +72,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [navigate]);
 
   const value = useMemo(
-    () => ({ user, isLoading, login, register, logout }),
-    [user, isLoading, login, logout, register],
+    () => ({ user, isLoading, authReady, login, register, logout }),
+    [user, isLoading, authReady, login, logout, register],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
