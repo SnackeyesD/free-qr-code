@@ -65,15 +65,15 @@ export function QRCreateForm({ template = null }: QRCreateFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {error && (
-        <div className="rounded-md bg-red-50 p-3 text-sm text-red-700" role="alert">
+        <div className="rounded-control bg-danger-soft p-3 text-sm text-danger" role="alert">
           {error}
         </div>
       )}
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="space-y-6 rounded-lg bg-white p-6 shadow-sm">
+        <div className="space-y-6 rounded-card bg-card p-6 border border-line">
           <div>
-            <label htmlFor="qr-type" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="qr-type" className="block text-sm font-medium text-ink">
               Type de QR
             </label>
             <div className="mt-2 flex gap-2">
@@ -82,10 +82,10 @@ export function QRCreateForm({ template = null }: QRCreateFormProps) {
                   key={option.value}
                   type="button"
                   onClick={() => setQrType(option.value)}
-                  className={`flex-1 rounded-md px-3 py-2 text-sm font-medium ${
+                  className={`flex-1 rounded-control px-3 py-2 text-sm font-medium ${
                     qrType === option.value
-                      ? 'bg-indigo-600 text-white'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                      ? 'bg-signal text-white'
+                      : 'bg-paper-deep text-ink hover:bg-line'
                   }`}
                 >
                   {option.label}
@@ -95,14 +95,14 @@ export function QRCreateForm({ template = null }: QRCreateFormProps) {
           </div>
 
           <div>
-            <label htmlFor="content-type" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="content-type" className="block text-sm font-medium text-ink">
               Contenu
             </label>
             <select
               id="content-type"
               value={contentType}
               onChange={(e) => setContentType(e.target.value as typeof contentType)}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+              className="mt-1 block w-full rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
             >
               {QR_CONTENT_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -114,9 +114,9 @@ export function QRCreateForm({ template = null }: QRCreateFormProps) {
 
           {fields.map((field) => (
             <div key={field.key}>
-              <label htmlFor={`field-${field.key}`} className="block text-sm font-medium text-gray-700">
+              <label htmlFor={`field-${field.key}`} className="block text-sm font-medium text-ink">
                 {field.label}
-                {field.required && <span className="text-red-500">*</span>}
+                {field.required && <span className="text-danger">*</span>}
               </label>
               {field.type === 'textarea' ? (
                 <textarea
@@ -125,14 +125,14 @@ export function QRCreateForm({ template = null }: QRCreateFormProps) {
                   onChange={(e) => updateValue(field.key, e.target.value)}
                   placeholder={field.placeholder}
                   rows={4}
-                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+                  className="mt-1 block w-full rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
                 />
               ) : field.type === 'select' ? (
                 <select
                   id={`field-${field.key}`}
                   value={values[field.key] || ''}
                   onChange={(e) => updateValue(field.key, e.target.value)}
-                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+                  className="mt-1 block w-full rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
                 >
                   <option value="">-- Sélectionner --</option>
                   {field.options?.map((option) => (
@@ -148,7 +148,7 @@ export function QRCreateForm({ template = null }: QRCreateFormProps) {
                   value={values[field.key] || ''}
                   onChange={(e) => updateValue(field.key, e.target.value)}
                   placeholder={field.placeholder}
-                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+                  className="mt-1 block w-full rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
                 />
               )}
             </div>
@@ -156,7 +156,7 @@ export function QRCreateForm({ template = null }: QRCreateFormProps) {
 
           {qrType === 'dynamique' && (
             <div>
-              <label htmlFor="qr-alias" className="block text-sm font-medium text-gray-700">
+              <label htmlFor="qr-alias" className="block text-sm font-medium text-ink">
                 Alias court (optionnel)
               </label>
               <input
@@ -165,34 +165,34 @@ export function QRCreateForm({ template = null }: QRCreateFormProps) {
                 value={alias}
                 onChange={(e) => setAlias(e.target.value)}
                 placeholder="mon-lien"
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+                className="mt-1 block w-full rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
               />
             </div>
           )}
 
           <div>
-            <h3 className="text-sm font-semibold text-gray-900">Design</h3>
+            <h3 className="text-sm font-semibold text-ink">Design</h3>
             <div className="mt-3">
               <QRDesignPanel design={design} setDesignValue={setDesignValue} />
             </div>
           </div>
         </div>
 
-        <div className="space-y-4 rounded-lg bg-white p-6 shadow-sm">
-          <h3 className="text-sm font-semibold text-gray-900">Aperçu</h3>
+        <div className="space-y-4 rounded-card bg-card p-6 border border-line">
+          <h3 className="text-sm font-semibold text-ink">Aperçu</h3>
           <div className="flex justify-center">
             <QRPreview content={encodedContent} design={design} size={260} />
           </div>
 
-          <div className="rounded-md bg-gray-50 p-3">
-            <p className="text-xs font-medium text-gray-700">Contenu encodé :</p>
-            <p className="mt-1 break-all text-xs text-gray-600">{encodedContent || 'Aucun contenu'}</p>
+          <div className="rounded-control bg-paper p-3">
+            <p className="text-xs font-medium text-ink">Contenu encodé :</p>
+            <p className="mt-1 break-all text-xs text-ink-soft">{encodedContent || 'Aucun contenu'}</p>
           </div>
 
           <button
             type="submit"
             disabled={!isValid || isCreating}
-            className="w-full rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 disabled:opacity-50"
+            className="btn btn-primary w-full"
           >
             {isCreating ? 'Création…' : 'Créer le QR code'}
           </button>
@@ -211,14 +211,14 @@ export function QREditForm() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <p className="text-gray-600">Chargement…</p>
+        <p className="text-ink-soft">Chargement…</p>
       </div>
     );
   }
 
   if (error || !qr) {
     return (
-      <div className="rounded-md bg-red-50 p-4 text-sm text-red-700">
+      <div className="rounded-control bg-danger-soft p-4 text-sm text-danger">
         {error || 'QR code introuvable.'}
       </div>
     );
@@ -239,19 +239,19 @@ export function QREditForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="space-y-6 rounded-lg bg-white p-6 shadow-sm">
+        <div className="space-y-6 rounded-card bg-card p-6 border border-line">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-700">Type</p>
-              <p className="text-sm text-gray-900">{qr.estDynamique ? 'Dynamique' : 'Statique'}</p>
+              <p className="text-sm font-medium text-ink">Type</p>
+              <p className="text-sm text-ink">{qr.estDynamique ? 'Dynamique' : 'Statique'}</p>
             </div>
             <button
               type="button"
               onClick={() => void toggleActive()}
-              className={`rounded-md px-3 py-1.5 text-sm font-medium ${
+              className={`rounded-control px-3 py-1.5 text-sm font-medium ${
                 qr.estActif
-                  ? 'bg-red-100 text-red-700 hover:bg-red-200'
-                  : 'bg-green-100 text-green-700 hover:bg-green-200'
+                  ? 'bg-danger-soft text-danger hover:bg-danger/20'
+                  : 'bg-valid-soft text-valid hover:bg-valid/20'
               }`}
             >
               {qr.estActif ? 'Désactiver' : 'Activer'}
@@ -263,15 +263,15 @@ export function QREditForm() {
           </div>
         </div>
 
-        <div className="space-y-4 rounded-lg bg-white p-6 shadow-sm">
-          <h3 className="text-sm font-semibold text-gray-900">Aperçu</h3>
+        <div className="space-y-4 rounded-card bg-card p-6 border border-line">
+          <h3 className="text-sm font-semibold text-ink">Aperçu</h3>
           <div className="flex justify-center">
             <QRPreview content={qr.contenu} design={design} size={260} />
           </div>
 
           <button
             type="submit"
-            className="w-full rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500"
+            className="w-full rounded-control bg-signal px-3 py-2 text-sm font-semibold text-white hover:bg-signal-deep"
           >
             Enregistrer les modifications
           </button>

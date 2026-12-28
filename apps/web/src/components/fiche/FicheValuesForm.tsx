@@ -47,7 +47,7 @@ function valeurTexte(valeur: ValeurFiche | undefined): string {
 }
 
 const inputClass =
-  'mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 disabled:bg-gray-50';
+  'mt-1 block w-full rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep disabled:bg-paper-deep';
 
 function ChampSaisie({
   champ,
@@ -71,7 +71,7 @@ function ChampSaisie({
         checked={valeur === true}
         disabled={disabled}
         onChange={(event) => onChange(event.target.checked)}
-        className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+        className="h-4 w-4 rounded border-ink-mute text-signal-deep"
       />
     );
   }
@@ -171,7 +171,7 @@ export function FicheValuesForm({
 
   if (champs.length === 0) {
     return (
-      <p className="text-sm text-gray-500">
+      <p className="text-sm text-ink-soft">
         Ajoutez au moins un champ avant de saisir des valeurs.
       </p>
     );
@@ -189,12 +189,12 @@ export function FicheValuesForm({
           className="min-w-0 space-y-4"
         >
           {groupe.titre && (
-            <legend className="w-full border-b border-gray-100 pb-2 text-sm font-semibold text-gray-900">
+            <legend className="w-full border-b border-line pb-2 text-sm font-semibold text-ink">
               {groupe.titre}
             </legend>
           )}
           {groupe.titre && groupe.aide && (
-            <p className="-mt-2 text-xs text-gray-500">{groupe.aide}</p>
+            <p className="-mt-2 text-xs text-ink-soft">{groupe.aide}</p>
           )}
 
           {groupe.champs.map((champ) => {
@@ -211,19 +211,19 @@ export function FicheValuesForm({
                       onChange={(valeur) => majValeur(champ.cle, valeur)}
                       disabled={disabled}
                     />
-                    <label htmlFor={id} className="text-sm font-medium text-gray-700">
+                    <label htmlFor={id} className="text-sm font-medium text-ink">
                       {champ.libelle}
-                      {champ.obligatoire && <span className="text-red-500"> *</span>}
+                      {champ.obligatoire && <span className="text-danger"> *</span>}
                     </label>
                   </div>
                 ) : (
                   <>
                     <label
                       htmlFor={id}
-                      className="block text-sm font-medium text-gray-700"
+                      className="block text-sm font-medium text-ink"
                     >
                       {champ.libelle}
-                      {champ.obligatoire && <span className="text-red-500"> *</span>}
+                      {champ.obligatoire && <span className="text-danger"> *</span>}
                     </label>
                     <ChampSaisie
                       champ={champ}
@@ -234,7 +234,7 @@ export function FicheValuesForm({
                   </>
                 )}
                 {champ.aide && (
-                  <p className="mt-1 text-xs text-gray-500">{champ.aide}</p>
+                  <p className="mt-1 text-xs text-ink-soft">{champ.aide}</p>
                 )}
               </div>
             );

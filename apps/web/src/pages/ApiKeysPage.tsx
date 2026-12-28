@@ -155,30 +155,30 @@ export default function ApiKeysPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Clés API</h2>
-          <p className="mt-2 text-gray-600">
+          <h2 className="font-display text-3xl font-semibold text-ink tracking-[-0.02em]">Clés API</h2>
+          <p className="mt-2 text-ink-soft">
             Gérez vos clés d'accès pour l'API Free QR. Passez la clé dans le
-            header <code className="font-mono">X-API-Key</code> (ou
-            <code className="font-mono"> Authorization: ApiKey &lt;clé&gt;</code>).
+            header <code className="font-data">X-API-Key</code> (ou
+            <code className="font-data"> Authorization: ApiKey &lt;clé&gt;</code>).
             Gardez vos clés secrètes.
           </p>
         </div>
         <button
           type="button"
           onClick={handleOpenCreate}
-          className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
+          className="rounded-control bg-signal px-4 py-2 text-sm font-semibold text-white hover:bg-signal-deep"
         >
           Créer une clé API
         </button>
       </div>
 
       {error && (
-        <div className="rounded-md bg-red-50 p-4 text-sm text-red-700" role="alert">
+        <div className="rounded-control bg-danger-soft p-4 text-sm text-danger" role="alert">
           {error}
           <button
             type="button"
             onClick={() => void refetch()}
-            className="ml-2 font-semibold underline hover:text-red-800"
+            className="ml-2 font-semibold underline hover:text-ink"
           >
             Réessayer
           </button>
@@ -186,12 +186,12 @@ export default function ApiKeysPage() {
       )}
 
       {isCreating && (
-        <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-          <h3 className="text-lg font-semibold text-gray-900">Nouvelle clé API</h3>
+        <div className="rounded-card border border-line bg-card p-6">
+          <h3 className="text-lg font-semibold text-ink">Nouvelle clé API</h3>
 
           {newKey ? (
             <div className="mt-4 space-y-4">
-              <div className="rounded-md bg-amber-50 p-4 text-sm text-amber-800">
+              <div className="rounded-control bg-warn-soft p-4 text-sm text-warn">
                 Copiez la clé ci-dessous maintenant. Elle ne sera plus affichée ensuite.
               </div>
               <div className="flex items-center gap-2">
@@ -199,12 +199,12 @@ export default function ApiKeysPage() {
                   type="text"
                   readOnly
                   value={newKey}
-                  className="flex-1 rounded-md border border-gray-300 bg-gray-50 px-3 py-2 text-sm font-mono text-gray-900 focus:outline-none"
+                  className="flex-1 rounded-control border border-ink-mute bg-paper px-3 py-2 text-sm font-data text-ink"
                 />
                 <button
                   type="button"
                   onClick={handleCopy}
-                  className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
+                  className="rounded-control bg-signal px-4 py-2 text-sm font-semibold text-white hover:bg-signal-deep"
                 >
                   {copied ? 'Copié !' : 'Copier'}
                 </button>
@@ -213,7 +213,7 @@ export default function ApiKeysPage() {
                 <button
                   type="button"
                   onClick={handleCloseCreate}
-                  className="rounded-md bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50"
+                  className="rounded-control bg-card px-4 py-2 text-sm font-semibold text-ink ring-1 ring-inset ring-line-strong hover:bg-paper-deep"
                 >
                   Terminé
                 </button>
@@ -222,13 +222,13 @@ export default function ApiKeysPage() {
           ) : (
             <form onSubmit={handleSubmit} className="mt-4 space-y-4">
               {formError && (
-                <div className="rounded-md bg-red-50 p-3 text-sm text-red-700" role="alert">
+                <div className="rounded-control bg-danger-soft p-3 text-sm text-danger" role="alert">
                   {formError}
                 </div>
               )}
 
               <div>
-                <label htmlFor="key-name" className="block text-sm font-medium text-gray-700">
+                <label htmlFor="key-name" className="block text-sm font-medium text-ink">
                   Nom
                 </label>
                 <input
@@ -237,37 +237,37 @@ export default function ApiKeysPage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="ex. Mon intégration mobile"
-                  className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+                  className="mt-1 w-full rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
                 />
               </div>
 
               <div>
-                <span className="block text-sm font-medium text-gray-700">Permissions</span>
+                <span className="block text-sm font-medium text-ink">Permissions</span>
                 <div className="mt-2 grid gap-2 sm:grid-cols-2">
                   {availablePermissions.map((permission) => (
                     <label
                       key={permission}
-                      className="flex items-center gap-2 rounded-md border border-gray-200 p-2 hover:bg-gray-50"
+                      className="flex items-center gap-2 rounded-control border border-line p-2 hover:bg-paper-deep"
                     >
                       <input
                         type="checkbox"
                         checked={selectedPermissions.includes(permission)}
                         onChange={() => togglePermission(permission)}
-                        className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                        className="h-4 w-4 rounded border-ink-mute text-signal-deep"
                       />
-                      <span className="text-sm text-gray-700">{permissionLabel(permission)}</span>
+                      <span className="text-sm text-ink">{permissionLabel(permission)}</span>
                     </label>
                   ))}
                 </div>
                 {selectedPermissions.length === 0 && (
-                  <p className="mt-1 text-xs text-gray-500">
+                  <p className="mt-1 text-xs text-ink-soft">
                     Sans permission, la clé ne pourra appeler aucune route.
                   </p>
                 )}
               </div>
 
               <div>
-                <label htmlFor="key-expiration" className="block text-sm font-medium text-gray-700">
+                <label htmlFor="key-expiration" className="block text-sm font-medium text-ink">
                   Date d'expiration (optionnelle)
                 </label>
                 <input
@@ -275,7 +275,7 @@ export default function ApiKeysPage() {
                   type="datetime-local"
                   value={dateExpiration}
                   onChange={(e) => setDateExpiration(e.target.value)}
-                  className="mt-1 rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+                  className="mt-1 rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
                 />
               </div>
 
@@ -283,14 +283,14 @@ export default function ApiKeysPage() {
                 <button
                   type="button"
                   onClick={() => setIsCreating(false)}
-                  className="rounded-md bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50"
+                  className="rounded-control bg-card px-4 py-2 text-sm font-semibold text-ink ring-1 ring-inset ring-line-strong hover:bg-paper-deep"
                 >
                   Annuler
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
+                  className="rounded-control bg-signal px-4 py-2 text-sm font-semibold text-white hover:bg-signal-deep disabled:opacity-50"
                 >
                   {isSubmitting ? 'Création…' : 'Créer'}
                 </button>
@@ -302,55 +302,55 @@ export default function ApiKeysPage() {
 
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
-          <p className="text-gray-600">Chargement…</p>
+          <p className="text-ink-soft">Chargement…</p>
         </div>
       ) : keys.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50 p-8 text-center">
-          <p className="text-sm text-gray-600">Aucune clé API pour le moment.</p>
+        <div className="rounded-card border border-dashed border-line-strong bg-paper p-8 text-center">
+          <p className="text-sm text-ink-soft">Aucune clé API pour le moment.</p>
           <button
             type="button"
             onClick={handleOpenCreate}
-            className="mt-3 inline-flex rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
+            className="mt-3 inline-flex rounded-control bg-signal px-3 py-2 text-sm font-semibold text-white hover:bg-signal-deep"
           >
             Créer une clé API
           </button>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+        <div className="overflow-hidden rounded-card border border-line bg-card">
+          <table className="min-w-full divide-y divide-line">
+            <thead className="bg-paper">
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-ink-soft">
                   Nom
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-ink-soft">
                   Préfixe
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-ink-soft">
                   Permissions
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-ink-soft">
                   Créée le
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-ink-soft">
                   Expiration
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-ink-soft">
                   Dernière utilisation
                 </th>
-                <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500">
+                <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-ink-soft">
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody className="divide-y divide-line">
               {keys.map((key) => (
-                <tr key={key.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3 text-sm font-medium text-gray-900">{key.nom}</td>
-                  <td className="px-4 py-3 text-sm text-gray-600">
+                <tr key={key.id} className="hover:bg-paper-deep">
+                  <td className="px-4 py-3 text-sm font-medium text-ink">{key.nom}</td>
+                  <td className="px-4 py-3 text-sm text-ink-soft">
                     {key.prefix ? `${key.prefix}…` : '—'}
                   </td>
-                  <td className="px-4 py-3 text-sm text-gray-600">
+                  <td className="px-4 py-3 text-sm text-ink-soft">
                     {key.permissions.length === 0 ? (
                       <span>Aucune</span>
                     ) : (
@@ -358,7 +358,7 @@ export default function ApiKeysPage() {
                         {key.permissions.map((p) => (
                           <span
                             key={p}
-                            className="inline-flex rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700"
+                            className="inline-flex rounded-full bg-paper-deep px-2 py-0.5 text-xs font-medium text-signal-deep"
                           >
                             {p}
                           </span>
@@ -366,20 +366,20 @@ export default function ApiKeysPage() {
                       </div>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-sm text-gray-600">
+                  <td className="px-4 py-3 text-sm text-ink-soft">
                     {formatDate(key.dateCreation)}
                   </td>
-                  <td className="px-4 py-3 text-sm text-gray-600">
+                  <td className="px-4 py-3 text-sm text-ink-soft">
                     {formatDateTime(key.dateExpiration)}
                   </td>
-                  <td className="px-4 py-3 text-sm text-gray-600">
+                  <td className="px-4 py-3 text-sm text-ink-soft">
                     {formatDateTime(key.derniereUtilisation)}
                   </td>
                   <td className="px-4 py-3 text-right text-sm">
                     <button
                       type="button"
                       onClick={() => void handleRevoke(key.id, key.nom)}
-                      className="font-medium text-red-600 hover:text-red-800"
+                      className="font-medium text-danger hover:text-ink"
                     >
                       Révoquer
                     </button>

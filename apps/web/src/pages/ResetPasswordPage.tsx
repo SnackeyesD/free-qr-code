@@ -42,9 +42,9 @@ export default function ResetPasswordPage() {
   if (success) {
     return (
       <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center px-4">
-        <div className="w-full max-w-md rounded-xl bg-white p-8 shadow text-center">
-          <h1 className="text-2xl font-bold text-gray-900">Mot de passe réinitialisé</h1>
-          <p className="mt-2 text-gray-600">Vous allez être redirigé vers la page de connexion.</p>
+        <div className="w-full max-w-md rounded-card bg-card p-8 text-center border border-line">
+          <h1 className="font-display text-3xl font-semibold text-ink tracking-[-0.02em]">Mot de passe réinitialisé</h1>
+          <p className="mt-2 text-ink-soft">Vous allez être redirigé vers la page de connexion.</p>
         </div>
       </div>
     );
@@ -52,34 +52,34 @@ export default function ResetPasswordPage() {
 
   return (
     <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md space-y-8 rounded-xl bg-white p-8 shadow">
-        <h1 className="text-center text-2xl font-bold text-gray-900">Réinitialiser le mot de passe</h1>
-        {error && <div className="rounded-md bg-red-50 p-3 text-sm text-red-700" role="alert">{error}</div>}
+      <div className="w-full max-w-md space-y-8 rounded-card bg-card p-8 border border-line">
+        <h1 className="text-center font-display text-3xl font-semibold text-ink tracking-[-0.02em]">Réinitialiser le mot de passe</h1>
+        {error && <div className="rounded-control bg-danger-soft p-3 text-sm text-danger" role="alert">{error}</div>}
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
           <div>
-            <label htmlFor="motDePasse" className="block text-sm font-medium text-gray-700">Nouveau mot de passe</label>
+            <label htmlFor="motDePasse" className="block text-sm font-medium text-ink">Nouveau mot de passe</label>
             <input
               id="motDePasse"
               type="password"
               {...register('motDePasse')}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+              className="mt-1 block w-full rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
             />
-            {errors.motDePasse && <p className="mt-1 text-sm text-red-600">{errors.motDePasse.message}</p>}
+            {errors.motDePasse && <p className="mt-1 text-sm text-danger">{errors.motDePasse.message}</p>}
           </div>
           <div>
-            <label htmlFor="confirmation" className="block text-sm font-medium text-gray-700">Confirmation</label>
+            <label htmlFor="confirmation" className="block text-sm font-medium text-ink">Confirmation</label>
             <input
               id="confirmation"
               type="password"
               {...register('confirmation')}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+              className="mt-1 block w-full rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
             />
-            {errors.confirmation && <p className="mt-1 text-sm text-red-600">{errors.confirmation.message}</p>}
+            {errors.confirmation && <p className="mt-1 text-sm text-danger">{errors.confirmation.message}</p>}
           </div>
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
+            className="btn btn-primary w-full"
           >
             {isSubmitting ? 'Enregistrement…' : 'Enregistrer'}
           </button>

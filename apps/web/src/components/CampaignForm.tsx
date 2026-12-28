@@ -52,41 +52,41 @@ export function CampaignForm({ defaultValues, onSubmit, onCancel, isSubmitting, 
   const [showSchedule, setShowSchedule] = useState(false);
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 rounded-lg bg-white p-6 shadow-sm">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 rounded-card bg-card p-6 border border-line">
       <div>
-        <label htmlFor="nom" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="nom" className="block text-sm font-medium text-ink">
           Nom de la campagne
         </label>
         <input
           id="nom"
           type="text"
           {...register('nom')}
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+          className="mt-1 block w-full rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
         />
-        {errors.nom && <p className="mt-1 text-sm text-red-600">{errors.nom.message}</p>}
+        {errors.nom && <p className="mt-1 text-sm text-danger">{errors.nom.message}</p>}
       </div>
 
       <div>
-        <label htmlFor="sujet" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="sujet" className="block text-sm font-medium text-ink">
           Sujet de l'email
         </label>
         <input
           id="sujet"
           type="text"
           {...register('sujet')}
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+          className="mt-1 block w-full rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
         />
-        {errors.sujet && <p className="mt-1 text-sm text-red-600">{errors.sujet.message}</p>}
+        {errors.sujet && <p className="mt-1 text-sm text-danger">{errors.sujet.message}</p>}
       </div>
 
       <div>
-        <label htmlFor="cible" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="cible" className="block text-sm font-medium text-ink">
           Cible
         </label>
         <select
           id="cible"
           {...register('cible')}
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+          className="mt-1 block w-full rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
         >
           {cibles.map((c) => (
             <option key={c.value} value={c.value}>
@@ -97,7 +97,7 @@ export function CampaignForm({ defaultValues, onSubmit, onCancel, isSubmitting, 
       </div>
 
       <div className="space-y-3">
-        <span className="block text-sm font-medium text-gray-700">Programmation</span>
+        <span className="block text-sm font-medium text-ink">Programmation</span>
         <div className="flex items-center gap-4">
           <label className="flex items-center gap-2">
             <input
@@ -106,9 +106,9 @@ export function CampaignForm({ defaultValues, onSubmit, onCancel, isSubmitting, 
               value="now"
               checked={sendMode === 'now'}
               onChange={() => setSendMode('now')}
-              className="h-4 w-4 text-indigo-600"
+              className="h-4 w-4 text-signal-deep"
             />
-            <span className="text-sm text-gray-700">Envoi immédiat</span>
+            <span className="text-sm text-ink">Envoi immédiat</span>
           </label>
           <label className="flex items-center gap-2">
             <input
@@ -117,9 +117,9 @@ export function CampaignForm({ defaultValues, onSubmit, onCancel, isSubmitting, 
               value="scheduled"
               checked={sendMode === 'scheduled'}
               onChange={() => { setSendMode('scheduled'); setShowSchedule(true); }}
-              className="h-4 w-4 text-indigo-600"
+              className="h-4 w-4 text-signal-deep"
             />
-            <span className="text-sm text-gray-700">Programmée</span>
+            <span className="text-sm text-ink">Programmée</span>
           </label>
         </div>
 
@@ -128,33 +128,33 @@ export function CampaignForm({ defaultValues, onSubmit, onCancel, isSubmitting, 
             type="datetime-local"
             value={scheduledAt}
             onChange={(e) => setScheduledAt(e.target.value)}
-            className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+            className="rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
           />
         )}
       </div>
 
       <div>
-        <label htmlFor="corpsHtml" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="corpsHtml" className="block text-sm font-medium text-ink">
           Contenu HTML
         </label>
         <textarea
           id="corpsHtml"
           rows={10}
           {...register('corpsHtml')}
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm font-mono focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+          className="mt-1 block w-full rounded-control border border-ink-mute px-3 py-2 text-sm font-data focus:border-signal-deep"
         />
-        {errors.corpsHtml && <p className="mt-1 text-sm text-red-600">{errors.corpsHtml.message}</p>}
+        {errors.corpsHtml && <p className="mt-1 text-sm text-danger">{errors.corpsHtml.message}</p>}
       </div>
 
       <div>
-        <label htmlFor="corpsTexte" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="corpsTexte" className="block text-sm font-medium text-ink">
           Version texte (optionnel)
         </label>
         <textarea
           id="corpsTexte"
           rows={4}
           {...register('corpsTexte')}
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm font-mono focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+          className="mt-1 block w-full rounded-control border border-ink-mute px-3 py-2 text-sm font-data focus:border-signal-deep"
         />
       </div>
 
@@ -164,9 +164,9 @@ export function CampaignForm({ defaultValues, onSubmit, onCancel, isSubmitting, 
           type="checkbox"
           defaultChecked
           disabled
-          className="h-4 w-4 rounded border-gray-300 text-indigo-600"
+          className="h-4 w-4 rounded border-ink-mute text-signal-deep"
         />
-        <label htmlFor="unsubscribe" className="text-sm text-gray-700">
+        <label htmlFor="unsubscribe" className="text-sm text-ink">
           Inclure le lien de désinscription obligatoire
         </label>
       </div>
@@ -175,7 +175,7 @@ export function CampaignForm({ defaultValues, onSubmit, onCancel, isSubmitting, 
         <button
           type="submit"
           disabled={isSubmitting}
-          className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
+          className="rounded-control bg-signal px-4 py-2 text-sm font-semibold text-white hover:bg-signal-deep disabled:opacity-50"
         >
           {isSubmitting ? 'Enregistrement…' : (submitLabel ?? 'Enregistrer')}
         </button>
@@ -184,7 +184,7 @@ export function CampaignForm({ defaultValues, onSubmit, onCancel, isSubmitting, 
             type="button"
             onClick={onCancel}
             disabled={isSubmitting}
-            className="rounded-md bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 disabled:opacity-50"
+            className="rounded-control bg-paper-deep px-4 py-2 text-sm font-semibold text-ink hover:bg-line disabled:opacity-50"
           >
             Annuler
           </button>

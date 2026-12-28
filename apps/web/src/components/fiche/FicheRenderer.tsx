@@ -91,7 +91,7 @@ function ValeurAffichee({ champ, valeur }: { champ: ChampFiche; valeur: ValeurFi
       return (
         <a
           href={`mailto:${texte}`}
-          className="break-all text-indigo-700 underline-offset-2 hover:underline"
+          className="break-all text-signal-deep underline-offset-2 hover:underline"
         >
           {texte}
         </a>
@@ -101,7 +101,7 @@ function ValeurAffichee({ champ, valeur }: { champ: ChampFiche; valeur: ValeurFi
       return (
         <a
           href={`tel:${tel}`}
-          className="text-indigo-700 underline-offset-2 hover:underline"
+          className="text-signal-deep underline-offset-2 hover:underline"
         >
           {texte}
         </a>
@@ -114,7 +114,7 @@ function ValeurAffichee({ champ, valeur }: { champ: ChampFiche; valeur: ValeurFi
             href={texte}
             target="_blank"
             rel="noopener noreferrer nofollow"
-            className="break-all text-indigo-700 underline-offset-2 hover:underline"
+            className="break-all text-signal-deep underline-offset-2 hover:underline"
           >
             {texte}
           </a>
@@ -163,19 +163,19 @@ export function FicheRenderer({
 
   return (
     <article
-      className={`rounded-lg bg-white p-6 shadow-sm ${className}`.trim()}
+      className={`rounded-card border border-line bg-card p-6 ${className}`.trim()}
     >
-      <h1 className="break-words text-2xl font-bold text-gray-900">{titre}</h1>
+      <h1 className="break-words font-display text-3xl font-semibold text-ink tracking-[-0.02em]">{titre}</h1>
 
       {groupes.length === 0 ? (
-        <p className="mt-4 text-sm text-gray-500">
+        <p className="mt-4 text-sm text-ink-soft">
           Cette fiche ne contient aucun champ.
         </p>
       ) : (
         groupes.map((groupe, index) => (
           <section key={`${groupe.titre ?? 'groupe'}-${index}`} className="mt-6">
             {groupe.titre && (
-              <h2 className="border-b border-gray-100 pb-2 text-lg font-semibold text-gray-900">
+              <h2 className="border-b border-line pb-2 text-lg font-semibold text-ink">
                 {groupe.titre}
               </h2>
             )}
@@ -188,12 +188,12 @@ export function FicheRenderer({
 
                   return (
                     <div key={champ.cle}>
-                      <dt className="text-xs font-medium uppercase tracking-wide text-gray-500">
+                      <dt className="text-xs font-medium uppercase tracking-wide text-ink-soft">
                         {champ.libelle}
                       </dt>
-                      <dd className="mt-1 text-sm text-gray-900">
+                      <dd className="mt-1 text-sm text-ink">
                         {vide ? (
-                          <span className="text-gray-400">—</span>
+                          <span className="text-ink-soft">—</span>
                         ) : (
                           <ValeurAffichee
                             champ={champ}

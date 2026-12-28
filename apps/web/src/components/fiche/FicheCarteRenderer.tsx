@@ -171,14 +171,14 @@ function LigneContact({
 }) {
   return (
     <li className="flex items-start gap-3">
-      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-indigo-700">
+      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-paper-deep text-signal-deep">
         <Icone nom={icone} />
       </span>
       <div className="min-w-0">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">
+        <p className="text-xs font-semibold uppercase tracking-wide text-ink-soft">
           {libelle}
         </p>
-        <div className="mt-0.5 break-words text-sm text-gray-900">{children}</div>
+        <div className="mt-0.5 break-words text-sm text-ink">{children}</div>
       </div>
     </li>
   );
@@ -271,7 +271,7 @@ export function FicheCarteRenderer({
       <LigneContact key="telephone" icone="telephone" libelle="Téléphone">
         <a
           href={`tel:${telephone.replace(/[^+0-9]/g, '')}`}
-          className="font-medium text-indigo-700 underline-offset-2 hover:underline"
+          className="font-medium text-signal-deep underline-offset-2 hover:underline"
         >
           {telephone}
         </a>
@@ -283,7 +283,7 @@ export function FicheCarteRenderer({
       <LigneContact key="email" icone="mail" libelle="Email">
         <a
           href={`mailto:${email}`}
-          className="font-medium break-all text-indigo-700 underline-offset-2 hover:underline"
+          className="font-medium break-all text-signal-deep underline-offset-2 hover:underline"
         >
           {email}
         </a>
@@ -298,7 +298,7 @@ export function FicheCarteRenderer({
             href={site}
             target="_blank"
             rel="noopener noreferrer nofollow"
-            className="font-medium break-all text-indigo-700 underline-offset-2 hover:underline"
+            className="font-medium break-all text-signal-deep underline-offset-2 hover:underline"
           >
             {site}
           </a>
@@ -318,25 +318,25 @@ export function FicheCarteRenderer({
 
   return (
     <article
-      className={`overflow-hidden rounded-2xl bg-white shadow-lg ${className}`.trim()}
+      className={`overflow-hidden rounded-card border border-line bg-card ${className}`.trim()}
     >
-      <header className="bg-gradient-to-br from-indigo-600 via-indigo-600 to-violet-600 px-6 pb-7 pt-8 text-white">
+      <header className="on-ink px-6 pb-7 pt-8">
         <div className="flex items-center gap-4">
           <span
             aria-hidden="true"
-            className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-xl font-bold ring-1 ring-inset ring-white/30"
+            className="flex h-16 w-16 shrink-0 items-center justify-center rounded-control bg-signature font-display text-2xl font-semibold text-ink"
           >
             {initiales(prenom, nom, affichage)}
           </span>
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-indigo-200">
+            <p className="text-xs font-semibold uppercase tracking-widest text-paper/80">
               Carte de visite
             </p>
-            <h1 className="mt-1 break-words text-2xl font-bold leading-tight">
+            <h1 className="mt-1 break-words font-display text-3xl font-semibold leading-tight tracking-[-0.02em]">
               {affichage}
             </h1>
             {(champFonction || champOrganisation) && (
-              <p className="mt-1 break-words text-sm text-indigo-100">
+              <p className="mt-1 break-words text-sm text-paper/80">
                 {[
                   champFonction
                     ? texte(valeurs[champFonction.cle])
@@ -357,18 +357,18 @@ export function FicheCarteRenderer({
         {contacts.length > 0 ? (
           <ul className="space-y-4">{contacts}</ul>
         ) : (
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-ink-soft">
             Aucune coordonnée renseignée pour cette carte.
           </p>
         )}
 
         {note && (
-          <section className="rounded-xl bg-gray-50 p-4">
-            <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
+          <section className="rounded-card bg-paper p-4">
+            <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-soft">
               <Icone nom="note" />
               Note
             </h2>
-            <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-gray-800">
+            <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-ink">
               {note}
             </p>
           </section>
@@ -376,16 +376,16 @@ export function FicheCarteRenderer({
 
         {restes.length > 0 && (
           <section>
-            <h2 className="border-b border-gray-100 pb-2 text-sm font-semibold text-gray-900">
+            <h2 className="border-b border-line pb-2 text-sm font-semibold text-ink">
               Informations complémentaires
             </h2>
             <dl className="mt-3 space-y-3">
               {restes.map((champ) => (
                 <div key={champ.cle} className="grid gap-0.5 sm:grid-cols-[9rem_1fr]">
-                  <dt className="text-xs font-medium uppercase tracking-wide text-gray-500">
+                  <dt className="text-xs font-medium uppercase tracking-wide text-ink-soft">
                     {champ.libelle}
                   </dt>
-                  <dd className="break-words text-sm text-gray-900">
+                  <dd className="break-words text-sm text-ink">
                     {champ.type === 'texte_long' ? (
                       <span className="whitespace-pre-wrap">
                         {valeurLisible(champ, valeurs[champ.cle] as ValeurFiche)}

@@ -46,8 +46,8 @@ export default function TemplatesPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Modèles publics</h2>
-          <p className="mt-1 max-w-2xl text-sm text-gray-600">
+          <h2 className="font-display text-3xl font-semibold text-ink tracking-[-0.02em]">Modèles publics</h2>
+          <p className="mt-1 max-w-2xl text-sm text-ink-soft">
             Partez d&apos;un design prêt à l&apos;emploi : le type de contenu et le
             style du QR sont préremplis. Vous gardez la main sur le contenu et
             pouvez tout ajuster avant de créer.
@@ -55,7 +55,7 @@ export default function TemplatesPage() {
         </div>
         <Link
           to="/dashboard/qr/new"
-          className="rounded-md bg-gray-100 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200"
+          className="rounded-control bg-paper-deep px-3 py-2 text-sm font-semibold text-ink hover:bg-line"
         >
           Créer sans modèle
         </Link>
@@ -63,21 +63,21 @@ export default function TemplatesPage() {
 
       {error && (
         <div
-          className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-red-50 p-3 text-sm text-red-700"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-control bg-danger-soft p-3 text-sm text-danger"
           role="alert"
         >
           <span>{error}</span>
           <button
             type="button"
             onClick={() => void refetch()}
-            className="rounded-md bg-red-100 px-3 py-1.5 font-semibold text-red-800 hover:bg-red-200"
+            className="rounded-control bg-danger-soft px-3 py-1.5 font-semibold text-danger hover:bg-danger/20"
           >
             Réessayer
           </button>
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-3 rounded-lg bg-white p-4 shadow-sm">
+      <div className="flex flex-wrap items-center gap-3 rounded-card bg-card p-4 border border-line">
         <div className="w-full sm:w-72">
           <label htmlFor="template-search" className="sr-only">
             Rechercher un modèle
@@ -88,7 +88,7 @@ export default function TemplatesPage() {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Rechercher un modèle…"
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+            className="w-full rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
           />
         </div>
 
@@ -102,7 +102,7 @@ export default function TemplatesPage() {
             onChange={(event) =>
               setTypeFilter(event.target.value as 'tous' | TypeContenuQR)
             }
-            className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+            className="rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
           >
             <option value="tous">Tous les contenus</option>
             {QR_CONTENT_OPTIONS.map((option) => (
@@ -120,14 +120,14 @@ export default function TemplatesPage() {
               setSearch('');
               setTypeFilter('tous');
             }}
-            className="rounded-md px-3 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-50"
+            className="rounded-control px-3 py-2 text-sm font-medium text-signal-deep hover:bg-line"
           >
             Réinitialiser
           </button>
         )}
 
         {!isLoading && !error && (
-          <p className="ml-auto text-sm text-gray-500">
+          <p className="ml-auto text-sm text-ink-soft">
             {filteredTemplates.length} modèle
             {filteredTemplates.length !== 1 ? 's' : ''}
             {hasFilters ? ` sur ${total}` : ''}
@@ -144,13 +144,13 @@ export default function TemplatesPage() {
           {Array.from({ length: 6 }).map((_, index) => (
             <div
               key={index}
-              className="animate-pulse rounded-lg border border-gray-200 bg-white p-4"
+              className="animate-pulse rounded-card border border-line bg-card p-4"
             >
-              <div className="mx-auto h-32 w-32 rounded-md bg-gray-100" />
-              <div className="mt-4 h-4 w-2/3 rounded bg-gray-100" />
-              <div className="mt-2 h-3 w-full rounded bg-gray-100" />
-              <div className="mt-2 h-3 w-4/5 rounded bg-gray-100" />
-              <div className="mt-5 h-9 w-full rounded bg-gray-100" />
+              <div className="mx-auto h-32 w-32 rounded-control bg-paper-deep" />
+              <div className="mt-4 h-4 w-2/3 rounded bg-paper-deep" />
+              <div className="mt-2 h-3 w-full rounded bg-paper-deep" />
+              <div className="mt-2 h-3 w-4/5 rounded bg-paper-deep" />
+              <div className="mt-5 h-9 w-full rounded bg-paper-deep" />
             </div>
           ))}
         </div>
@@ -182,13 +182,13 @@ function EmptyState({
   onReset: () => void;
 }) {
   return (
-    <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50 p-10 text-center">
-      <p className="text-base font-semibold text-gray-900">
+    <div className="rounded-card border border-dashed border-line-strong bg-paper p-10 text-center">
+      <p className="text-base font-semibold text-ink">
         {hasFilters
           ? 'Aucun modèle ne correspond à votre recherche'
           : 'La galerie est vide pour le moment'}
       </p>
-      <p className="mx-auto mt-2 max-w-md text-sm text-gray-600">
+      <p className="mx-auto mt-2 max-w-md text-sm text-ink-soft">
         {hasFilters
           ? 'Essayez un autre mot-clé ou affichez tous les types de contenu.'
           : 'Vous pouvez créer un QR code dès maintenant avec vos propres couleurs et votre propre contenu.'}
@@ -198,14 +198,14 @@ function EmptyState({
           <button
             type="button"
             onClick={onReset}
-            className="rounded-md bg-gray-100 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200"
+            className="rounded-control bg-paper-deep px-3 py-2 text-sm font-semibold text-ink hover:bg-line"
           >
             Réinitialiser les filtres
           </button>
         )}
         <Link
           to="/dashboard/qr/new"
-          className="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
+          className="rounded-control bg-signal px-3 py-2 text-sm font-semibold text-white hover:bg-signal-deep"
         >
           Créer un QR code
         </Link>
@@ -227,17 +227,17 @@ function TemplateCard({
   );
 
   return (
-    <article className="flex flex-col rounded-lg border border-gray-200 bg-white p-4 shadow-sm transition hover:shadow-md">
-      <div className="flex items-center justify-center rounded-md bg-gray-50 p-3">
+    <article className="flex flex-col rounded-card border border-line bg-card p-4 transition">
+      <div className="flex items-center justify-center rounded-control bg-paper p-3">
         {previewUrl ? (
           <img
             src={previewUrl}
             alt={`Aperçu du modèle ${template.nom}`}
-            className="h-32 w-32 rounded-md border border-gray-100 bg-white object-contain p-1"
+            className="h-32 w-32 rounded-control border border-line bg-white object-contain p-1"
             loading="lazy"
           />
         ) : (
-          <div className="flex h-32 w-32 items-center justify-center rounded-md bg-gray-100 text-xs text-gray-400">
+          <div className="flex h-32 w-32 items-center justify-center rounded-control bg-paper-deep text-xs text-ink-soft">
             Aperçu indisponible
           </div>
         )}
@@ -245,25 +245,25 @@ function TemplateCard({
 
       <div className="mt-4 flex-1">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="text-base font-semibold text-gray-900">{template.nom}</h3>
-          <span className="inline-flex shrink-0 rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700">
+          <h3 className="text-base font-semibold text-ink">{template.nom}</h3>
+          <span className="inline-flex shrink-0 rounded-full bg-paper-deep px-2 py-0.5 text-xs font-medium text-signal-deep">
             {typeLabels[template.typeContenu] ?? template.typeContenu}
           </span>
         </div>
         {template.description && (
-          <p className="mt-1 line-clamp-2 text-sm text-gray-600">
+          <p className="mt-1 line-clamp-2 text-sm text-ink-soft">
             {template.description}
           </p>
         )}
 
-        <div className="mt-3 flex items-center gap-2 text-xs text-gray-500">
+        <div className="mt-3 flex items-center gap-2 text-xs text-ink-soft">
           <span
-            className="h-4 w-4 rounded-full border border-gray-200"
+            className="h-4 w-4 rounded-full border border-line"
             style={{ backgroundColor: template.parametresParDefaut?.couleur ?? '#000000' }}
             title={`Couleur ${template.parametresParDefaut?.couleur ?? '#000000'}`}
           />
           <span
-            className="h-4 w-4 rounded-full border border-gray-200"
+            className="h-4 w-4 rounded-full border border-line"
             style={{ backgroundColor: template.parametresParDefaut?.background ?? '#FFFFFF' }}
             title={`Fond ${template.parametresParDefaut?.background ?? '#FFFFFF'}`}
           />
@@ -274,7 +274,7 @@ function TemplateCard({
       <button
         type="button"
         onClick={onUse}
-        className="mt-4 w-full rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500"
+        className="mt-4 w-full rounded-control bg-signal px-3 py-2 text-sm font-semibold text-white hover:bg-signal-deep"
       >
         Utiliser ce modèle
       </button>

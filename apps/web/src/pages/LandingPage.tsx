@@ -297,7 +297,7 @@ export default function LandingPage() {
             <article className="panel h-full p-8 sm:p-10">
               <h3 className="font-display text-3xl font-semibold tracking-[-0.02em]">Statique</h3>
               <p className="mb-7 mt-2 text-ink-soft">Le contenu est gravé dans le QR.</p>
-              <CheckList items={['Contenu simple et définitif', 'Fonctionne sans compte ni suivi', 'Idéal : Wi-Fi invités, vCard, lien permanent']} />
+              <CheckList items={['Contenu simple et définitif', 'Fonctionne sans serveur ni suivi', 'Idéal : Wi-Fi invités, vCard, lien permanent']} />
             </article>
           </Reveal>
           <Reveal delay={100}>

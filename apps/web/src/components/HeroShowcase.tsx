@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { QrLifeCycleScene } from './QrLifeCycleScene';
 import { QrPreviewSlide } from './QrPreviewSlide';
+import { SITE_URL } from '@/seo/metadata';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8787';
 
@@ -45,7 +46,7 @@ const SLIDES: {
     badge: 'Statique',
     tone: 'static',
     alt: 'Exemple de QR code Wi-Fi aux couleurs de la marque',
-    chips: ['Sans compte', 'Gravé dans le QR', 'SVG net à toute taille'],
+    chips: ['Sans serveur', 'Gravé dans le QR', 'SVG net à toute taille'],
   },
 ];
 
@@ -125,7 +126,7 @@ export function HeroShowcase() {
                 src={previewUrl(
                   s.id === 'wifi'
                     ? 'WIFI:T:WPA;S:CafeMalongo;P:motdepasse-24-caracteres;;'
-                    : 'https://app.free-qrcode.app',
+                    : SITE_URL,
                   s.id === 'wifi' ? '#B8320C' : '#161812',
                 )}
                 alt={s.alt ?? ''}

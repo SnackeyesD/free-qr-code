@@ -41,7 +41,7 @@
 
 @layer base {
   body {
-    @apply bg-gray-50 text-gray-900 antialiased;
+    @apply bg-paper text-ink antialiased;
   }
 }
 
@@ -51,6 +51,16 @@
     @apply bg-paper font-text text-ink;
     --logo-hole: #F4EFE4;
     --logo-accent: #E8501F;
+    accent-color: #C93812;
+  }
+  .theme-encre :where(input:not([type='checkbox'], [type='radio'], [type='color'], [type='range']), select, textarea) {
+    @apply min-h-[44px] bg-white;
+  }
+  .theme-encre ::placeholder {
+    @apply text-ink-mute;
+  }
+  .theme-encre [aria-invalid='true'] {
+    @apply border-danger;
   }
   .theme-encre :focus-visible {
     outline: 2px solid #E8501F;
@@ -62,6 +72,9 @@
 
   .btn {
     @apply inline-flex min-h-[46px] items-center justify-center gap-2 whitespace-nowrap rounded-control px-5 text-[15px] font-semibold leading-none;
+  }
+  .btn:disabled {
+    @apply cursor-not-allowed opacity-50;
   }
   .btn-primary {
     --btn-shadow: #161812;
@@ -104,6 +117,7 @@
     @apply rounded-card border border-line bg-card;
   }
   .on-ink {
+    --logo-hole: #161812;
     @apply bg-ink text-paper;
   }
 
@@ -155,6 +169,20 @@
     mask-size: max(100%, 1200px) 100%, 100% 100%;
     -webkit-mask-composite: source-in;
     mask-composite: intersect;
+  }
+}
+
+/* Sous 16px, iOS zoome sur le champ à la saisie. */
+@media (max-width: 639px) {
+  .theme-encre input,
+  .theme-encre select,
+  .theme-encre textarea {
+    font-size: 16px;
+  }
+}
+@media (pointer: coarse) {
+  .theme-encre button.rounded-control {
+    min-height: 44px;
   }
 }
 

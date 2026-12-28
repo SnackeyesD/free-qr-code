@@ -62,41 +62,41 @@ export function RoutingSimulator({ qrId, config }: RoutingSimulatorProps) {
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <label className="block">
-          <span className="text-xs font-medium text-gray-600">Pays</span>
+          <span className="text-xs font-medium text-ink-soft">Pays</span>
           <input
             type="text"
             maxLength={2}
             value={pays}
             onChange={(e) => setPays(e.target.value.toUpperCase())}
-            className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-control border border-ink-mute px-3 py-2 text-sm"
           />
         </label>
         <label className="block">
-          <span className="text-xs font-medium text-gray-600">Ville</span>
+          <span className="text-xs font-medium text-ink-soft">Ville</span>
           <input
             type="text"
             value={ville}
             onChange={(e) => setVille(e.target.value)}
             placeholder="(inconnue)"
-            className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-control border border-ink-mute px-3 py-2 text-sm"
           />
         </label>
         <label className="block">
-          <span className="text-xs font-medium text-gray-600">Langue</span>
+          <span className="text-xs font-medium text-ink-soft">Langue</span>
           <input
             type="text"
             maxLength={2}
             value={langue}
             onChange={(e) => setLangue(e.target.value.toLowerCase())}
-            className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-control border border-ink-mute px-3 py-2 text-sm"
           />
         </label>
         <label className="block">
-          <span className="text-xs font-medium text-gray-600">Appareil</span>
+          <span className="text-xs font-medium text-ink-soft">Appareil</span>
           <select
             value={appareil}
             onChange={(e) => setAppareil(e.target.value as FamilleAppareil)}
-            className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-control border border-ink-mute px-3 py-2 text-sm"
           >
             <option value="mobile">Mobile</option>
             <option value="tablet">Tablette</option>
@@ -104,23 +104,23 @@ export function RoutingSimulator({ qrId, config }: RoutingSimulatorProps) {
           </select>
         </label>
         <label className="block">
-          <span className="text-xs font-medium text-gray-600">Scan appareil n°</span>
+          <span className="text-xs font-medium text-ink-soft">Scan appareil n°</span>
           <input
             type="number"
             min={1}
             value={scansAppareil}
             onChange={(e) => setScansAppareil(e.target.value)}
             placeholder="inconnu"
-            className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-control border border-ink-mute px-3 py-2 text-sm"
           />
         </label>
         <label className="block">
-          <span className="text-xs font-medium text-gray-600">Date et heure</span>
+          <span className="text-xs font-medium text-ink-soft">Date et heure</span>
           <input
             type="datetime-local"
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-control border border-ink-mute px-3 py-2 text-sm"
           />
         </label>
       </div>
@@ -129,23 +129,23 @@ export function RoutingSimulator({ qrId, config }: RoutingSimulatorProps) {
         type="button"
         onClick={() => void tester()}
         disabled={isLoading}
-        className="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+        className="rounded-control bg-signal px-3 py-2 text-sm font-semibold text-white hover:bg-signal-deep disabled:opacity-60"
       >
         {isLoading ? 'Simulation…' : 'Tester ce contexte'}
       </button>
 
       {erreur && (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{erreur}</p>
+        <p className="rounded-control bg-danger-soft px-3 py-2 text-sm text-danger">{erreur}</p>
       )}
 
       {resultat && (
-        <div className="rounded-md border border-indigo-200 bg-indigo-50 p-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700">
+        <div className="rounded-control border border-ink bg-paper-deep p-3">
+          <p className="text-xs font-semibold uppercase tracking-wide text-signal-deep">
             Destination servie
           </p>
-          <p className="mt-1 text-sm font-semibold text-gray-900">{resultat.libelle}</p>
-          <p className="break-all text-xs text-gray-600">{resultat.contenu}</p>
-          <p className="mt-1 text-xs text-gray-500">
+          <p className="mt-1 text-sm font-semibold text-ink">{resultat.libelle}</p>
+          <p className="break-all text-xs text-ink-soft">{resultat.contenu}</p>
+          <p className="mt-1 text-xs text-ink-soft">
             {resultat.regleId
               ? `Règle déclenchée : ${resultat.regleId}`
               : 'Aucune règle : variante par défaut'}
@@ -157,7 +157,7 @@ export function RoutingSimulator({ qrId, config }: RoutingSimulatorProps) {
                 <li
                   key={etape.regleId}
                   className={`text-xs ${
-                    etape.correspond ? 'text-green-700' : 'text-gray-500'
+                    etape.correspond ? 'text-valid' : 'text-ink-soft'
                   }`}
                 >
                   {etape.correspond ? '✓' : '✗'} {etape.regleId} ({etape.priorite}) —{' '}

@@ -22,18 +22,18 @@ export default function VerifyEmailPage() {
 
   return (
     <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center px-4">
-      <div className="w-full max-w-md rounded-xl bg-white p-8 shadow text-center">
+      <div className="w-full max-w-md rounded-card bg-card p-8 text-center border border-line">
         {status === "loading" && <p>Confirmation en cours…</p>}
         {status === "success" && (
           <>
-            <h1 className="text-2xl font-bold text-gray-900">
+            <h1 className="font-display text-3xl font-semibold text-ink tracking-[-0.02em]">
               Email confirmé !
             </h1>
-            <p className="mt-2 text-gray-600">
+            <p className="mt-2 text-ink-soft">
               Votre compte est maintenant actif.{" "}
               <Link
                 to="/login"
-                className="text-indigo-600 hover:text-indigo-500"
+                className="text-signal-deep hover:text-ink"
               >
                 Connectez-vous
               </Link>
@@ -42,12 +42,12 @@ export default function VerifyEmailPage() {
         )}
         {status === "error" && (
           <>
-            <h1 className="text-2xl font-bold text-gray-900">Lien invalide</h1>
-            <p className="mt-2 text-gray-600">
+            <h1 className="font-display text-3xl font-semibold text-ink tracking-[-0.02em]">Lien invalide</h1>
+            <p className="mt-2 text-ink-soft">
               Le lien de confirmation est invalide ou a expiré.{" "}
               <Link
                 to="/login"
-                className="text-indigo-600 hover:text-indigo-500"
+                className="text-signal-deep hover:text-ink"
               >
                 Se connecter
               </Link>

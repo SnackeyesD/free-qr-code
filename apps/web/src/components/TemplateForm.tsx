@@ -107,51 +107,51 @@ export function TemplateForm({ defaultValues, onSubmit, onCancel, isSubmitting, 
   const previewUrl = useMemoPreviewUrl(contenu, typeContenu, couleur, background, taille, correction);
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="grid gap-6 rounded-lg bg-white p-6 shadow-sm lg:grid-cols-2">
+    <form onSubmit={handleSubmit(onSubmit)} className="grid gap-6 rounded-card bg-card p-6 lg:grid-cols-2 border border-line">
       <div className="space-y-6">
         <div>
-          <label htmlFor="nom" className="block text-sm font-medium text-gray-700">
+          <label htmlFor="nom" className="block text-sm font-medium text-ink">
             Nom du modèle
           </label>
           <input
             id="nom"
             type="text"
             {...register('nom')}
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+            className="mt-1 block w-full rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
           />
-          {errors.nom && <p className="mt-1 text-sm text-red-600">{errors.nom.message}</p>}
+          {errors.nom && <p className="mt-1 text-sm text-danger">{errors.nom.message}</p>}
         </div>
 
         <div>
-          <label htmlFor="description" className="block text-sm font-medium text-gray-700">
+          <label htmlFor="description" className="block text-sm font-medium text-ink">
             Description
           </label>
           <textarea
             id="description"
             rows={3}
             {...register('description')}
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+            className="mt-1 block w-full rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
           />
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label htmlFor="type" className="block text-sm font-medium text-gray-700">Type</label>
+            <label htmlFor="type" className="block text-sm font-medium text-ink">Type</label>
             <select
               id="type"
               {...register('type')}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+              className="mt-1 block w-full rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
             >
               <option value="statique">Statique</option>
               <option value="dynamique">Dynamique</option>
             </select>
           </div>
           <div>
-            <label htmlFor="typeContenu" className="block text-sm font-medium text-gray-700">Contenu</label>
+            <label htmlFor="typeContenu" className="block text-sm font-medium text-ink">Contenu</label>
             <select
               id="typeContenu"
               {...register('typeContenu')}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+              className="mt-1 block w-full rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
             >
               {typeContenuOptions.map((t) => (
                 <option key={t.value} value={t.value}>{t.label}</option>
@@ -161,16 +161,16 @@ export function TemplateForm({ defaultValues, onSubmit, onCancel, isSubmitting, 
         </div>
 
         <div>
-          <label htmlFor="contenu" className="block text-sm font-medium text-gray-700">
+          <label htmlFor="contenu" className="block text-sm font-medium text-ink">
             Contenu par défaut
           </label>
           <textarea
             id="contenu"
             rows={4}
             {...register('contenu')}
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm font-mono focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+            className="mt-1 block w-full rounded-control border border-ink-mute px-3 py-2 text-sm font-data focus:border-signal-deep"
           />
-          {errors.contenu && <p className="mt-1 text-sm text-red-600">{errors.contenu.message}</p>}
+          {errors.contenu && <p className="mt-1 text-sm text-danger">{errors.contenu.message}</p>}
         </div>
 
         <div className="flex items-center gap-3">
@@ -178,29 +178,29 @@ export function TemplateForm({ defaultValues, onSubmit, onCancel, isSubmitting, 
             id="estPublic"
             type="checkbox"
             {...register('estPublic')}
-            className="h-4 w-4 rounded border-gray-300 text-indigo-600"
+            className="h-4 w-4 rounded border-ink-mute text-signal-deep"
           />
-          <label htmlFor="estPublic" className="text-sm text-gray-700">
+          <label htmlFor="estPublic" className="text-sm text-ink">
             Modèle public (visible par tous les utilisateurs)
           </label>
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label htmlFor="taille" className="block text-sm font-medium text-gray-700">Taille (px)</label>
+            <label htmlFor="taille" className="block text-sm font-medium text-ink">Taille (px)</label>
             <input
               id="taille"
               type="number"
               {...register('taille')}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+              className="mt-1 block w-full rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
             />
           </div>
           <div>
-            <label htmlFor="correction" className="block text-sm font-medium text-gray-700">Correction</label>
+            <label htmlFor="correction" className="block text-sm font-medium text-ink">Correction</label>
             <select
               id="correction"
               {...register('correction')}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+              className="mt-1 block w-full rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
             >
               <option value="L">L (7%)</option>
               <option value="M">M (15%)</option>
@@ -212,34 +212,34 @@ export function TemplateForm({ defaultValues, onSubmit, onCancel, isSubmitting, 
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label htmlFor="couleur" className="block text-sm font-medium text-gray-700">Couleur principale</label>
+            <label htmlFor="couleur" className="block text-sm font-medium text-ink">Couleur principale</label>
             <div className="mt-1 flex items-center gap-2">
               <input
                 id="couleur"
                 type="color"
                 {...register('couleur')}
-                className="h-10 w-12 rounded border border-gray-300 p-1"
+                className="h-10 w-12 rounded border border-ink-mute p-1"
               />
               <input
                 type="text"
                 {...register('couleur')}
-                className="flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm font-mono focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+                className="flex-1 rounded-control border border-ink-mute px-3 py-2 text-sm font-data focus:border-signal-deep"
               />
             </div>
           </div>
           <div>
-            <label htmlFor="background" className="block text-sm font-medium text-gray-700">Couleur de fond</label>
+            <label htmlFor="background" className="block text-sm font-medium text-ink">Couleur de fond</label>
             <div className="mt-1 flex items-center gap-2">
               <input
                 id="background"
                 type="color"
                 {...register('background')}
-                className="h-10 w-12 rounded border border-gray-300 p-1"
+                className="h-10 w-12 rounded border border-ink-mute p-1"
               />
               <input
                 type="text"
                 {...register('background')}
-                className="flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm font-mono focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+                className="flex-1 rounded-control border border-ink-mute px-3 py-2 text-sm font-data focus:border-signal-deep"
               />
             </div>
           </div>
@@ -249,7 +249,7 @@ export function TemplateForm({ defaultValues, onSubmit, onCancel, isSubmitting, 
           <button
             type="submit"
             disabled={isSubmitting}
-            className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
+            className="rounded-control bg-signal px-4 py-2 text-sm font-semibold text-white hover:bg-signal-deep disabled:opacity-50"
           >
             {isSubmitting ? 'Enregistrement…' : (submitLabel ?? 'Enregistrer')}
           </button>
@@ -258,7 +258,7 @@ export function TemplateForm({ defaultValues, onSubmit, onCancel, isSubmitting, 
               type="button"
               onClick={onCancel}
               disabled={isSubmitting}
-              className="rounded-md bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 disabled:opacity-50"
+              className="rounded-control bg-paper-deep px-4 py-2 text-sm font-semibold text-ink hover:bg-line disabled:opacity-50"
             >
               Annuler
             </button>
@@ -266,16 +266,16 @@ export function TemplateForm({ defaultValues, onSubmit, onCancel, isSubmitting, 
         </div>
       </div>
 
-      <div className="flex flex-col items-center justify-center rounded-lg border border-gray-200 bg-gray-50 p-6">
-        <span className="mb-3 text-sm font-medium text-gray-700">Aperçu</span>
+      <div className="flex flex-col items-center justify-center rounded-card border border-line bg-paper p-6">
+        <span className="mb-3 text-sm font-medium text-ink">Aperçu</span>
         {previewUrl ? (
           <img
             src={previewUrl}
             alt="Aperçu du modèle QR"
-            className="rounded-md border border-gray-200 bg-white p-2"
+            className="rounded-control border border-line bg-card p-2"
           />
         ) : (
-          <div className="flex h-40 w-40 items-center justify-center rounded-md bg-white text-sm text-gray-400">
+          <div className="flex h-40 w-40 items-center justify-center rounded-control bg-card text-sm text-ink-soft">
             Saisissez un contenu
           </div>
         )}
