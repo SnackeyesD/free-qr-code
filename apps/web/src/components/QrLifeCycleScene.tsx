@@ -74,16 +74,16 @@ export function QrLifeCycleScene() {
     >
       <defs>
         <linearGradient id="beamGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#6366f1" stopOpacity="0" />
-          <stop offset="0.5" stopColor="#6366f1" stopOpacity="0.25" />
-          <stop offset="1" stopColor="#6366f1" stopOpacity="0" />
+          <stop offset="0" stopColor="#E8501F" stopOpacity="0" />
+          <stop offset="0.5" stopColor="#E8501F" stopOpacity="0.25" />
+          <stop offset="1" stopColor="#E8501F" stopOpacity="0" />
         </linearGradient>
       </defs>
 
       <rect width={SIZE} height={SIZE} fill="#ffffff" />
 
       {/* Phases 1-3 : assemblage (finders puis vague diagonale) + settle */}
-      <g fill="#111827" className="qr-settle">
+      <g fill="#161812" className="qr-settle">
         {finders.map((d, i) => (
           <path
             key={`f${i}`}
@@ -116,14 +116,14 @@ export function QrLifeCycleScene() {
 
       {/* Phase 5 : compteur de scans (apparition 4.4s, ticks JS) */}
       <g className="qr-pop" style={{ animationDelay: '4.4s' }}>
-        <rect x="186" y="12" rx="12" width="122" height="24" fill="#ecfdf5" stroke="#a7f3d0" />
-        <circle cx="198" cy="24" r="3" fill="#10b981" />
+        <rect x="186" y="12" rx="12" width="122" height="24" fill="#DCE9E1" stroke="#1F6B4F" />
+        <circle cx="198" cy="24" r="3" fill="#1F6B4F" />
         <text
           key={scans}
           x="206"
           y="28"
           fontSize="12"
-          fill="#047857"
+          fill="#1F6B4F"
           className="qr-pop"
           style={{ fontVariantNumeric: 'tabular-nums' }}
         >
@@ -139,8 +139,8 @@ export function QrLifeCycleScene() {
         fontSize="12"
         className={`transition-opacity duration-500 ${swapped ? 'opacity-0' : 'opacity-100'}`}
       >
-        <tspan fill="#9ca3af">Destination : </tspan>
-        <tspan fill="#4b5563">{DESTINATIONS[0]}</tspan>
+        <tspan fill="#4F5147">Destination : </tspan>
+        <tspan fill="#161812">{DESTINATIONS[0]}</tspan>
       </text>
       <text
         x={SIZE / 2}
@@ -149,8 +149,8 @@ export function QrLifeCycleScene() {
         fontSize="12"
         className={`transition-opacity duration-500 ${swapped ? 'opacity-100' : 'opacity-0'}`}
       >
-        <tspan fill="#9ca3af">Destination : </tspan>
-        <tspan fill="#4b5563">{DESTINATIONS[1]}</tspan>
+        <tspan fill="#4F5147">Destination : </tspan>
+        <tspan fill="#161812">{DESTINATIONS[1]}</tspan>
       </text>
     </svg>
   );

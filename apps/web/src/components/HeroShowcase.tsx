@@ -51,18 +51,18 @@ const SLIDES: {
 
 function SlideBadge({ tone, children }: { tone: SlideTone; children: React.ReactNode }) {
   const tones: Record<SlideTone, string> = {
-    live: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
-    demo: 'bg-indigo-50 text-indigo-700 ring-indigo-600/20',
-    static: 'bg-gray-100 text-gray-700 ring-gray-600/20',
+    live: 'border-ink bg-ink text-signature',
+    demo: 'border-signal bg-signal-soft text-ink',
+    static: 'border-line-strong bg-card text-ink',
   };
   return (
     <span
-      className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${tones[tone]}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-data text-xs font-medium ${tones[tone]}`}
     >
       {tone === 'live' && (
         <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
-          <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 motion-safe:animate-ping" />
-          <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
+          <span className="absolute inline-flex h-full w-full rounded-full bg-signature opacity-75 motion-safe:animate-ping" />
+          <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-signature" />
         </span>
       )}
       {children}
@@ -92,7 +92,7 @@ export function HeroShowcase() {
       role="region"
       aria-roledescription="carousel"
       aria-label="Démonstration du produit"
-      className="rounded-2xl border border-gray-200 bg-white p-6 shadow-lg shadow-gray-900/5"
+      className="proof rounded-card border border-line bg-card p-6 pb-3 shadow-proof transition-transform duration-300 lg:-rotate-[1.2deg] lg:focus-within:rotate-0 lg:hover:rotate-0"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
@@ -113,11 +113,11 @@ export function HeroShowcase() {
             } ${i === 0 ? 'relative' : 'absolute inset-0'}`}
           >
             <div className="flex h-6 items-center justify-between">
-              <p className="text-sm font-semibold text-gray-900">{s.title}</p>
+              <p className="font-display text-lg font-semibold">{s.title}</p>
               <SlideBadge tone={s.tone}>{s.badge}</SlideBadge>
             </div>
             {s.id === 'scene' ? (
-              <div className="relative mt-4 aspect-square overflow-hidden rounded-xl bg-white ring-1 ring-gray-200">
+              <div className="relative mt-4 aspect-square overflow-hidden rounded-control bg-white ring-1 ring-line">
                 <QrLifeCycleScene key={sceneKey} />
               </div>
             ) : (
@@ -126,15 +126,15 @@ export function HeroShowcase() {
                   s.id === 'wifi'
                     ? 'WIFI:T:WPA;S:CafeMalongo;P:motdepasse-24-caracteres;;'
                     : 'https://app.free-qrcode.app',
-                  s.id === 'wifi' ? '#4f46e5' : '#111827',
+                  s.id === 'wifi' ? '#B8320C' : '#161812',
                 )}
                 alt={s.alt ?? ''}
                 beam={s.id === 'menu'}
               />
             )}
-            <div className="mt-4 flex flex-wrap gap-2 text-xs font-medium text-gray-600">
+            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 border-t border-ink pt-3 text-[13px] text-ink-soft">
               {s.chips.map((c) => (
-                <span key={c} className="rounded-md bg-gray-100 px-2 py-1">
+                <span key={c}>
                   {c}
                 </span>
               ))}
@@ -142,7 +142,7 @@ export function HeroShowcase() {
           </div>
         ))}
       </div>
-      <div className="mt-5 flex items-center justify-center gap-2">
+      <div className="mt-1 flex items-center justify-center">
         {SLIDES.map((s, i) => (
           <button
             key={s.id}
@@ -150,11 +150,15 @@ export function HeroShowcase() {
             aria-label={`Slide ${i + 1} : ${s.title}`}
             aria-current={i === active}
             onClick={() => setActive(i)}
-            className={`h-1.5 rounded-full transition-all ${
-              i === active ? 'w-6 bg-indigo-600' : 'w-1.5 bg-gray-300 hover:bg-gray-400'
-            }`}
-          />
-          ))}
+            className="group flex h-11 w-11 items-center justify-center"
+          >
+            <span
+              className={`h-1.5 rounded-full transition-all ${
+                i === active ? 'w-7 bg-signal' : 'w-2.5 bg-ink-mute group-hover:bg-ink'
+              }`}
+            />
+          </button>
+        ))}
       </div>
     </div>
   );
