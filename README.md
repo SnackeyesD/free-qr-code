@@ -7,7 +7,7 @@
   <a href="https://free-qr-api.messiasayi.workers.dev/"><img src="https://img.shields.io/badge/API-Workers.dev-ff6c37" alt="API"></a>
   <img src="https://img.shields.io/badge/React_19-TypeScript-61dafb?logo=react" alt="React TypeScript">
   <img src="https://img.shields.io/badge/Hono-Cloudflare_Workers-f38020?logo=cloudflare" alt="Hono Cloudflare">
-  <img src="https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb" alt="MongoDB">
+  <img src="https://img.shields.io/badge/Cloudflare_D1-SQLite-f38020?logo=cloudflare" alt="Cloudflare D1">
   <img src="https://img.shields.io/badge/pnpm-workspaces-f69220?logo=pnpm" alt="pnpm">
 </p>
 
@@ -121,13 +121,29 @@ free-qr-code/
 
 ## 🚀 Getting started
 
-## Commandes clés
-
-> Prérequis : [pnpm](https://pnpm.io/) installé, compte Cloudflare + `wrangler` authentifié pour le déploiement.
+> Prérequis : Node.js `24.13.0` et [pnpm](https://pnpm.io/) `11.17.0` (versions fixées dans `package.json`). Un compte Cloudflare n'est nécessaire que pour déployer.
 
 ```bash
-pnpm install                # install all workspace dependencies
+git clone https://github.com/SnackeyesD/free-qr-code.git
+cd free-qr-code
+pnpm install
+pnpm --filter @free-qr/shared-types build   # obligatoire : l'API et le front utilisent son dist/
+```
 
+Sans la dernière commande, `pnpm type-check`, `pnpm test` et `pnpm build` échouent sur un clone neuf. À relancer après chaque modification de `packages/shared-types`.
+
+Pour lancer l'application en local, créer `apps/api/.dev.vars` ([modèle](#api--dev-local-appsapidevvars-gitignoré)), puis :
+
+```bash
+(cd apps/api && pnpm exec wrangler d1 migrations apply free-qr-api-db --local)   # base D1 locale
+pnpm dev                                    # API : localhost:8787, web : localhost:5173
+```
+
+Pour contribuer : [`CONTRIBUTING.md`](./CONTRIBUTING.md).
+
+## Commandes clés
+
+```bash
 # Développement (API + Web en parallèle)
 pnpm dev
 # ou séparément :
@@ -137,7 +153,7 @@ pnpm --filter @free-qr/web dev    # vite (port 5173)
 # Vérifications
 pnpm type-check
 pnpm lint
-pnpm test                          # vitest API (109 tests)
+pnpm test                          # tests vitest de l'API
 
 # Build
 pnpm build
@@ -151,18 +167,6 @@ pnpm deploy:api:dry-run                     # wrangler deploy --dry-run (valide 
 # Base D1 distante
 npx wrangler d1 migrations apply free-qr-api-db --remote
 ```
-
-### Environment variables — API (`apps/api/wrangler.toml` / Cloudflare secrets)
-
-| Variable | Description |
-|---|---|
-| `MONGODB_URI` | MongoDB connection string |
-| `JWT_ACCESS_SECRET` / `JWT_REFRESH_SECRET` / `JWT_TRACKING_SECRET` | JWT secrets |
-| `API_BASE_URL` | Public API URL |
-| `CORS_ORIGINS` | Allowed origins |
-| `ACCESS_TOKEN_TTL_SECONDS` / `REFRESH_TOKEN_TTL_DAYS` | Token TTLs |
-| `RATE_LIMIT_WINDOW_SECONDS` / `RATE_LIMIT_MAX_REQUESTS` | Rate limiting |
-| `SMTP_API_URL` / `SMTP_FROM` | Transactional email (optional) |
 
 ### API — `[vars]` dans `wrangler.toml` (non sensible, versionné)
 
@@ -184,6 +188,8 @@ npx wrangler d1 migrations apply free-qr-api-db --remote
 | `JWT_REFRESH_SECRET` | Secret JWT refresh |
 | `JWT_REFRESH_SALT` | Salt optionnel refresh |
 | `JWT_TRACKING_SECRET` | Secret JWT tracking email |
+| `EMAIL_API_KEY` | Clé envoyée au worker email (sans elle, aucun email n'est envoyé) |
+| `R2_SIGNING_SECRET` | Signature des URL d'images R2 (optionnel, repli sur `JWT_ACCESS_SECRET`) |
 | `EMAIL_WORKER_URL` | URL du worker email (fallback local ; prod = service binding) |
 | `SMTP_API_URL` | Endpoint d'envoi générique (campagnes admin) |
 | `ACCESS_TOKEN_TTL_SECONDS` | TTL token access (`900`) |
@@ -192,7 +198,22 @@ npx wrangler d1 migrations apply free-qr-api-db --remote
 
 ### API — dev local (`apps/api/.dev.vars`, gitignoré)
 
-Mêmes noms qu'en prod avec valeurs locales (`http://localhost:8787`, `http://localhost:5173`, `http://localhost:8788` pour le worker email…).
+Ces valeurs remplacent celles de `wrangler.toml` en local. Générer chaque secret avec `openssl rand -hex 32` :
+
+```ini
+JWT_ACCESS_SECRET=<secret-1>
+JWT_REFRESH_SECRET=<secret-2>
+JWT_TRACKING_SECRET=<secret-3>
+API_BASE_URL=http://localhost:8787
+FRONTEND_URL=http://localhost:5173
+CORS_ORIGINS=http://localhost:5173
+```
+
+Sans worker email, aucun email n'est envoyé en local. Pour vérifier un compte de test après l'inscription, depuis `apps/api` :
+
+```bash
+pnpm exec wrangler d1 execute free-qr-api-db --local --command "UPDATE utilisateurs SET est_verifie = 1 WHERE email = 'dev@example.com'"
+```
 
 ### Web (au build Vite)
 
@@ -214,21 +235,6 @@ Mêmes noms qu'en prod avec valeurs locales (`http://localhost:8787`, `http://lo
 Permissions des clés : `qrcodes:read` (GET + download), `qrcodes:create` (POST), `qrcodes:update` (PATCH), `qrcodes:delete` (DELETE), `stats:read` (stats), `admin:campaigns`, `admin:templates` (non branchées : `/admin/*` reste JWT + rôle admin). Sans permission → 403 partout ; JWT garde plein accès à ses propres ressources.
 
 Mot de passe : changement connecté via `PATCH /me` (`motDePasseActuel` + `nouveauMotDePasse`, bcrypt coût 12) ; oublié via `POST /auth/forgot-password` (réponse 200 anti-énumération, token `reinitialisation` 1h) puis `POST /auth/reset-password` (révoque toutes les sessions).
-
-25+ endpoints, all validated with Zod:
-
-| Route | Method | Description | Auth |
-|---|---|---|---|
-| `/auth/register` `/auth/login` `/auth/refresh` | `POST` | Signup / login / token refresh | ❌ |
-| `/auth/logout` `/auth/sessions` | `GET/POST/DELETE` | Logout, list & revoke sessions | ✅ |
-| `/users/me` `/users/health` | `GET` | Profile / healthcheck | ✅/❌ |
-| `/qrcodes` | `GET/POST` | Paginated list / create | ✅ |
-| `/qrcodes/:id` | `GET/PATCH/DELETE` | Read / update / delete | ✅ |
-| `/qrcodes/:id/stats` | `GET` | Scan statistics | ✅ |
-| `/admin/campaigns` `/admin/templates` | CRUD + `/send` | Email campaigns, QR templates | ✅ admin |
-| `/templates/publics` `/templates/publics/:id` | `GET` | Public QR template gallery | ✅ |
-| `/tracking/pixel` `/tracking/click` | `GET` | Email open/click tracking | ❌ |
-| `/q/:shortAlias` | `GET` | Public short link → 302 + scan event | ❌ |
 
 Montées dans `apps/api/src/index.ts`. Auth = JWT par défaut, sauf mention.
 
@@ -340,7 +346,7 @@ The `merise/` folder contains the full software design lifecycle — MCD → MLD
 - [`merise/12_SECURITE_RGPD.md`](./merise/12_SECURITE_RGPD.md) — security & privacy analysis
 - [`merise/13_PLAN_TESTS.md`](./merise/13_PLAN_TESTS.md) — test plan
 
-Conception dans [`merise/`](./merise) (SQLite/D1, plus MongoDB) :
+Conception dans [`merise/`](./merise). Certains documents décrivent encore l'ancienne base MongoDB : la base actuelle est Cloudflare D1, et les migrations font foi.
 
 - [MCD](./merise/01_MCD.md) — Utilisateur, QRCode, Scan, ModeleQR, CampagneEmail, CampagneUtilisateur, TrackingEmail, CleApi, JournalQRCode, TokenEmail.
 - [MLD](./merise/02_MLD.md) — Relations et cardinalités.
@@ -360,7 +366,7 @@ Plans d'implémentation opérationnels dans [`doc/`](./doc) (preview QR, landing
 ## Points d'attention / écarts connus
 
 - **Dualité `design` / `parametres`** : la création accepte `design`, la modification et la lecture exposent `parametres` (même objet `QRCodeDesign`). À unifier côté API.
-- **Journal d'audit** : table `journaux_qrcodes` migrée mais aucun endpoint ne l'expose.
+- **Journal d'audit** : `GET /logs?idQRCode=` lit la table `journaux_qrcodes`, mais les modifications de QR ne l'alimentent pas encore automatiquement (`logQRCodeAction` n'est jamais appelée), aucun écran ne l'affiche et aucun test ne couvre cette route.
 - **Images R2 signées** : `GET /r2/users/:userId/qrcodes/:filename` exige une URL signée (`?exp=&sig=`, HMAC-SHA256, TTL 7 jours, re-signée à chaque lecture d'un QR). Clé : `R2_SIGNING_SECRET` (secret Cloudflare), repli sur `JWT_ACCESS_SECRET`. Les URLs directes `R2_PUBLIC_URL` (hors worker) ne sont pas signables — à éviter si la confidentialité des images compte.
 - **Consentement marketing optionnel** à l'inscription (`RegisterPage`) : conforme RGPD, modifiable à tout moment dans Paramètres.
 - **Emails** : compte Resend en test tant que le domaine d'envoi n'est pas vérifié (seul l'email propriétaire reçoit) ; worker email externe requis (`/api/sendVerification`, `/api/sendReset`).
