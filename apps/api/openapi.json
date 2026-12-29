@@ -189,7 +189,7 @@
           "QR codes"
         ],
         "summary": "Créer un QR code",
-        "description": "Statique par défaut. Avec `type: \"dynamique\"`, le QR encode une adresse courte et sa destination reste modifiable après impression. Fournissez `contenu` ou `idFiche`, pas les deux ; avec `idFiche`, le QR est toujours dynamique. `dateExpiration` ne concerne que les QR dynamiques : passé cette date, le scan répond 410.",
+        "description": "Statique par défaut. Avec `type: \"dynamique\"`, le QR encode une adresse courte et sa destination reste modifiable après impression. Fournissez `contenu` ou `idFiche`, pas les deux ; avec `idFiche`, le QR est toujours dynamique. `dateExpiration` ne concerne que les QR dynamiques : passé cette date, le scan répond 410. `aliasCourt` choisit l'adresse imprimée ; il est définitif, et la requête répond 409 s'il est déjà pris.",
         "security": [
           {
             "cleApi": []
@@ -214,6 +214,12 @@
                   "dateExpiration": {
                     "type": "string",
                     "format": "date-time"
+                  },
+                  "aliasCourt": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 40,
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
                   },
                   "type": {
                     "type": "string",
@@ -365,7 +371,7 @@
             }
           },
           "409": {
-            "description": "La fiche est archivée",
+            "description": "La fiche est archivée, ou l'alias est déjà pris",
             "content": {
               "application/json": {
                 "schema": {

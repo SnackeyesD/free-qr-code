@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import type { QRCodeInput, QRCode } from '@free-qr/shared-types';
+import { ficheErrorMessage } from '@/lib/ficheApi';
 import { qrApi } from '@/lib/qrApi';
 
 interface UseQRCreateReturn {
@@ -22,7 +23,7 @@ export function useQRCreate(): UseQRCreateReturn {
       const data = await qrApi.create(input);
       return data;
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erreur lors de la création du QR code');
+      setError(ficheErrorMessage(err, 'Erreur lors de la création du QR code'));
       return null;
     } finally {
       setIsLoading(false);

@@ -108,6 +108,7 @@ export function QRCreateForm({ template = null }: QRCreateFormProps) {
 
     const input: QRCodeInput = {
       ...(nom.trim() ? { nom: nom.trim() } : {}),
+      ...(alias.trim() && qrType === 'dynamique' ? { aliasCourt: alias.trim() } : {}),
       ...(expiration && qrType === 'dynamique' ? { dateExpiration: new Date(expiration).toISOString() } : {}),
       type: qrType,
       contenu: encodedContent,
@@ -224,10 +225,20 @@ export function QRCreateForm({ template = null }: QRCreateFormProps) {
                 id="qr-alias"
                 type="text"
                 value={alias}
-                onChange={(e) => setAlias(e.target.value)}
-                placeholder="mon-lien"
-                className="mt-1 block w-full rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
+                onChange={(e) => setAlias(e.target.value.toLowerCase().replace(/\s+/g, '-'))}
+                placeholder="menu-terrasse"
+                minLength={3}
+                maxLength={40}
+                pattern="[a-z0-9]+(-[a-z0-9]+)*"
+                title="Lettres sans accent, chiffres et tirets, 3 caractères minimum"
+                autoCapitalize="none"
+                spellCheck={false}
+                aria-describedby="qr-alias-aide"
+                className={CHAMP}
               />
+              <p id="qr-alias-aide" className="mt-1 text-xs text-ink-soft [overflow-wrap:anywhere]">
+                Adresse imprimée : {contenuImprime({ estDynamique: true, aliasCourt: alias || 'menu-terrasse', contenu: '' })}. Définitive après la création.
+              </p>
             </div>
           )}
 

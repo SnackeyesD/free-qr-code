@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { QRCode, QRCodeUpdateInput } from '@free-qr/shared-types';
+import { ficheErrorMessage } from '@/lib/ficheApi';
 import { qrApi } from '@/lib/qrApi';
 
 interface UseQRReturn {
@@ -44,7 +45,7 @@ export function useQR(id: string | undefined): UseQRReturn {
         setQr(data);
         return data;
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Erreur lors de la mise à jour');
+        setError(ficheErrorMessage(err, 'Erreur lors de la mise à jour'));
         return null;
       }
     },

@@ -9,8 +9,11 @@ import PrivacyPage from '@/pages/PrivacyPage';
 import TermsPage from '@/pages/TermsPage';
 import NotFoundPage from '@/pages/NotFoundPage';
 
-// Prérendue, mais chargée à part : la référence de l'API pèse lourd.
-const ApiDocsPage = lazy(() => import('@/pages/ApiDocsPage'));
+// Prérendues, mais chargées à part : voir aussi `DIFFEREES` dans prerender.tsx.
+const ApiDocsFr = lazy(() => import('@/pages/ApiDocsFr'));
+const ApiDocsEn = lazy(() => import('@/pages/ApiDocsEn'));
+const PrivacyPageEn = lazy(() => import('@/pages/PrivacyPageEn'));
+const TermsPageEn = lazy(() => import('@/pages/TermsPageEn'));
 const LoginPage = lazy(() => import('@/pages/LoginPage'));
 const RegisterPage = lazy(() => import('@/pages/RegisterPage'));
 const ForgotPasswordPage = lazy(() => import('@/pages/ForgotPasswordPage'));
@@ -57,7 +60,7 @@ export default function App() {
           <Route path="/" element={<LandingPage />} />
           <Route path="/features" element={<FeaturesPage />} />
           <Route path="/pricing" element={<PricingPage />} />
-          <Route path="/docs/api" element={<ApiDocsPage />} />
+          <Route path="/docs/api" element={<ApiDocsFr />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -65,6 +68,12 @@ export default function App() {
           <Route path="/verify-email" element={<VerifyEmailPage />} />
           <Route path="/legal/privacy" element={<PrivacyPage />} />
           <Route path="/legal/terms" element={<TermsPage />} />
+          <Route path="/en" element={<LandingPage />} />
+          <Route path="/en/features" element={<FeaturesPage />} />
+          <Route path="/en/pricing" element={<PricingPage />} />
+          <Route path="/en/docs/api" element={<ApiDocsEn />} />
+          <Route path="/en/legal/privacy" element={<PrivacyPageEn />} />
+          <Route path="/en/legal/terms" element={<TermsPageEn />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
 

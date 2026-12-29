@@ -13,6 +13,12 @@ const ROUTES = [
   { path: '/docs/api', out: 'docs-api.html', contient: 'id="creerQRCode"' },
   { path: '/legal/privacy', out: 'legal-privacy.html' },
   { path: '/legal/terms', out: 'legal-terms.html' },
+  { path: '/en', out: 'en.html' },
+  { path: '/en/features', out: 'en-features.html' },
+  { path: '/en/pricing', out: 'en-pricing.html' },
+  { path: '/en/docs/api', out: 'en-docs-api.html', contient: 'id="creerQRCode"' },
+  { path: '/en/legal/privacy', out: 'en-legal-privacy.html', contient: 'Privacy policy' },
+  { path: '/en/legal/terms', out: 'en-legal-terms.html', contient: 'Terms of use' },
   { path: '/__introuvable__', out: '404.html' },
 ];
 
@@ -62,14 +68,17 @@ try {
   const { renderRoute } = await vite.ssrLoadModule('/src/prerender.tsx');
 
   for (const route of ROUTES) {
-    const { html: appMarkup, head } = await renderRoute(route.path);
+    const { html: appMarkup, head, langue } = await renderRoute(route.path);
     if (route.contient && !appMarkup.includes(route.contient)) {
       throw new Error(`Prérendu incomplet : ${route.path}`);
     }
     if (!cleanBase.includes('<div id="root"></div>')) {
       throw new Error('Conteneur #root introuvable dans le template Vite');
     }
-    const page = injectHead(cleanBase, head).replace(
+    if (!cleanBase.includes('<html lang="fr">')) {
+      throw new Error('Balise <html lang="fr"> introuvable dans le template Vite');
+    }
+    const page = injectHead(cleanBase, head).replace('<html lang="fr">', `<html lang="${langue}">`).replace(
       '<div id="root"></div>',
       `<div id="root">${appMarkup}</div>`,
     );
@@ -82,7 +91,9 @@ try {
   await vite.close();
 }
 
-// Contrat OpenAPI téléchargeable depuis le site.
-await copyFile(path.join(root, '../api/openapi.json'), path.join(dist, 'openapi.json'));
+// Contrats OpenAPI téléchargeables depuis le site.
+for (const contrat of ['openapi.json', 'openapi.en.json']) {
+  await copyFile(path.join(root, '../api', contrat), path.join(dist, contrat));
+}
 
 console.log(`Prérendu : ${rendered} pages publiques + 404 + app.html`);

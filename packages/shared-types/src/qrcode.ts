@@ -69,6 +69,8 @@ export interface QRCodeInternal {
 }
 
 export interface QRCodeInput {
+  /** QR dynamique uniquement, non modifiable ensuite. */
+  aliasCourt?: string;
   nom?: string;
   /** ISO 8601, QR dynamique uniquement. */
   dateExpiration?: string;

@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestApp, createTestEnv, createVerifiedUser, makeRequest } from "./setup.js";
 import { cheminPublic, construireDocument, OPERATIONS, ROUTES_INTERNES } from "../src/openapi/document.js";
+import { TRADUCTIONS, traduireDocument } from "../src/openapi/anglais.js";
 import * as R from "../src/openapi/reponses.js";
 import { sha256 } from "../src/services/auth.js";
 
@@ -10,6 +11,17 @@ const MOT_DE_PASSE = "StrongPass123!";
 describe("OpenAPI", () => {
   it("contrat à jour (sinon : pnpm openapi)", async () => {
     await expect(`${JSON.stringify(construireDocument(), null, 2)}\n`).toMatchFileSnapshot("../openapi.json");
+    await expect(`${JSON.stringify(traduireDocument(construireDocument()), null, 2)}\n`).toMatchFileSnapshot("../openapi.en.json");
+  });
+
+  it("traduit tout, sans traduction orpheline ni changement de structure", () => {
+    const francais = construireDocument();
+    const source = JSON.stringify(francais);
+    const orphelines = Object.keys(TRADUCTIONS).filter((t) => !source.includes(JSON.stringify(t)));
+    expect(orphelines).toEqual([]);
+    const cles = (v: unknown): unknown =>
+      Array.isArray(v) ? v.map(cles) : v && typeof v === "object" ? Object.entries(v).map(([k, x]) => [k, cles(x)]) : 0;
+    expect(cles(traduireDocument(francais))).toEqual(cles(francais));
   });
 
   it("décrit chaque route, sans en inventer", () => {

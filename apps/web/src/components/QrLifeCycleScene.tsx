@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useLangue, type Textes } from '@/i18n/langue';
 import { QR_MATRIX_ROWS } from './qr-matrix';
 
 const SIZE = 320;
@@ -44,9 +45,23 @@ function buildScene() {
 
 const SCANS_START = 1247;
 const SCANS_TICKS = 5;
-const DESTINATIONS = ['menu-ete.pdf', 'menu-hiver.pdf'];
+const TEXTES: Textes<{ locale: string; label: string; destination: string; destinations: [string, string] }> = {
+  fr: {
+    locale: 'fr-FR',
+    label: 'Démonstration animée : un QR code se construit module par module, est scanné, puis sa destination change sans que le QR bouge',
+    destination: 'Destination : ',
+    destinations: ['menu-ete.pdf', 'menu-hiver.pdf'],
+  },
+  en: {
+    locale: 'en-US',
+    label: 'Animated demo: a QR code is built module by module, gets scanned, then its destination changes while the code stays the same',
+    destination: 'Destination: ',
+    destinations: ['summer-menu.pdf', 'winter-menu.pdf'],
+  },
+};
 
 export function QrLifeCycleScene() {
+  const t = TEXTES[useLangue().langue];
   const { finders, bands } = useMemo(buildScene, []);
   const [scans, setScans] = useState(SCANS_START);
   const [swapped, setSwapped] = useState(false);
@@ -69,7 +84,7 @@ export function QrLifeCycleScene() {
     <svg
       viewBox={`0 0 ${SIZE} ${SIZE}`}
       role="img"
-      aria-label="Démonstration animée : un QR code se construit module par module, est scanné, puis sa destination change sans que le QR bouge"
+      aria-label={t.label}
       className="absolute inset-0 h-full w-full"
     >
       <defs>
@@ -127,7 +142,7 @@ export function QrLifeCycleScene() {
           className="qr-pop"
           style={{ fontVariantNumeric: 'tabular-nums' }}
         >
-          {scans.toLocaleString('fr-FR')} scans
+          {scans.toLocaleString(t.locale)} scans
         </text>
       </g>
 
@@ -139,8 +154,8 @@ export function QrLifeCycleScene() {
         fontSize="12"
         className={`transition-opacity duration-500 ${swapped ? 'opacity-0' : 'opacity-100'}`}
       >
-        <tspan fill="#4F5147">Destination : </tspan>
-        <tspan fill="#161812">{DESTINATIONS[0]}</tspan>
+        <tspan fill="#4F5147">{t.destination}</tspan>
+        <tspan fill="#161812">{t.destinations[0]}</tspan>
       </text>
       <text
         x={SIZE / 2}
@@ -149,8 +164,8 @@ export function QrLifeCycleScene() {
         fontSize="12"
         className={`transition-opacity duration-500 ${swapped ? 'opacity-100' : 'opacity-0'}`}
       >
-        <tspan fill="#4F5147">Destination : </tspan>
-        <tspan fill="#161812">{DESTINATIONS[1]}</tspan>
+        <tspan fill="#4F5147">{t.destination}</tspan>
+        <tspan fill="#161812">{t.destinations[1]}</tspan>
       </text>
     </svg>
   );

@@ -3,6 +3,7 @@ import { createTestApp, createTestEnv, makeRequest } from "./setup.js";
 import { createAccessToken } from "../src/services/auth.js";
 import { createApiKey } from "../src/services/api-keys.js";
 import { createTrackingToken } from "../src/services/admin.js";
+import { incrementerCompteur, lireCompteur } from "../src/services/appareil.js";
 
 const app = createTestApp();
 const FUTUR = "2099-01-01T00:00:00+01:00";
@@ -80,6 +81,30 @@ describe("API v1", () => {
       const { json: qr } = await appel("POST", "/v1/qrcodes", { contenu: "https://example.com" });
       expect((await appel("PATCH", `/v1/qrcodes/${qr.id}`, { dateExpiration: FUTUR })).status).toBe(400);
     });
+  });
+
+  it("accepte un alias choisi, unique et définitif", async () => {
+    const creer = (aliasCourt: string, type = "dynamique") =>
+      appel("POST", "/v1/qrcodes", { type, contenu: "https://example.com/menu", aliasCourt });
+    const { status, json } = await creer(" Menu-Terrasse ");
+    expect(status).toBe(201);
+    expect(json.aliasCourt).toBe("menu-terrasse");
+    expect((await appel("GET", "/q/menu-terrasse")).res.headers.get("Location")).toBe("https://example.com/menu");
+    const doublon = await creer("menu-terrasse");
+    expect(doublon.status).toBe(409);
+    expect(doublon.json.error.message).toMatch(/déjà utilisé/);
+    const simultanes = await Promise.all([creer("course"), creer("course")]);
+    expect(simultanes.map((r) => r.status).sort()).toEqual([201, 409]);
+    for (const invalide of ["ab", "été", "a/b", "-abc", "a--b", "a".repeat(41)]) {
+      expect((await creer(invalide)).status, invalide).toBe(400);
+    }
+    expect((await creer("statique-non", "statique")).status).toBe(400);
+  });
+
+  it("compte les visites par appareil sur un alias choisi", () => {
+    const long = "a-".repeat(19) + "bc";
+    expect(lireCompteur(incrementerCompteur("oz4a205:2", "menu-terrasse"), "menu-terrasse")).toBe(1);
+    expect(lireCompteur(incrementerCompteur(undefined, long), long)).toBe(1);
   });
 
   describe("création en lot", () => {

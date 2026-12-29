@@ -129,6 +129,21 @@ async function ensureUniqueAlias(
   });
 }
 
+const ALIAS_PRIS = "Cet alias est déjà utilisé, choisissez-en un autre";
+
+async function verifierAliasLibre(
+  env: AppEnv["Bindings"],
+  alias: string,
+): Promise<string> {
+  const pris = await d1First<{ id: number }>(
+    env,
+    "SELECT id FROM qrcodes WHERE alias_court = ?",
+    alias,
+  );
+  if (pris) throw new HTTPException(409, { message: ALIAS_PRIS });
+  return alias;
+}
+
 const DESIGN_DEFAUT = { taille: 512, correction: "M", cadre: true } as const;
 
 /** Type et contenu à enregistrer, validés pour un QR dynamique. */
@@ -310,7 +325,12 @@ export async function createQRCode(
     ? new Date(input.dateExpiration).toISOString()
     : null;
 
-  const aliasCourt = isDynamic ? await ensureUniqueAlias(env) : null;
+  let aliasCourt: string | null = null;
+  if (isDynamic) {
+    aliasCourt = input.aliasCourt
+      ? await verifierAliasLibre(env, input.aliasCourt)
+      : await ensureUniqueAlias(env);
+  }
   const baseUrl =
     env.API_BASE_URL?.replace(/\/$/, "") ?? "https://api.free-qrcode.app";
   const qrContent =
@@ -343,7 +363,13 @@ export async function createQRCode(
     null,
     nom,
     dateExpiration,
-  );
+  ).catch((err: unknown) => {
+    // Deux créations simultanées avec le même alias : la contrainte tranche.
+    if (/UNIQUE.*alias_court/i.test(String(err))) {
+      throw new HTTPException(409, { message: ALIAS_PRIS });
+    }
+    throw err;
+  });
 
   if (!qrId) {
     throw new HTTPException(500, { message: "Failed to create QR code" });

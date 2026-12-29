@@ -97,11 +97,11 @@ export const OPERATIONS: Operation[] = [
   {
     id: "creerQRCode", methode: "post", chemin: "/qrcodes", tag: "QR codes", titre: "Créer un QR code",
     description:
-      "Statique par défaut. Avec `type: \"dynamique\"`, le QR encode une adresse courte et sa destination reste modifiable après impression. Fournissez `contenu` ou `idFiche`, pas les deux ; avec `idFiche`, le QR est toujours dynamique. `dateExpiration` ne concerne que les QR dynamiques : passé cette date, le scan répond 410.",
+      "Statique par défaut. Avec `type: \"dynamique\"`, le QR encode une adresse courte et sa destination reste modifiable après impression. Fournissez `contenu` ou `idFiche`, pas les deux ; avec `idFiche`, le QR est toujours dynamique. `dateExpiration` ne concerne que les QR dynamiques : passé cette date, le scan répond 410. `aliasCourt` choisit l'adresse imprimée ; il est définitif, et la requête répond 409 s'il est déjà pris.",
     acces: "qrcodes:create", corps: vQr.createQRCodeSchema,
     exemple: { nom: "Menu terrasse", type: "dynamique", contenu: "https://example.com/menu", typeContenu: "url", design: { couleur: "#161812", correction: "Q" } },
     statut: 201, reponse: "QRCode",
-    erreurs: { 404: FICHE_INTROUVABLE, 409: "La fiche est archivée" },
+    erreurs: { 404: FICHE_INTROUVABLE, 409: "La fiche est archivée, ou l'alias est déjà pris" },
   },
   {
     id: "creerLot", methode: "post", chemin: "/qrcodes/lot", tag: "QR codes", titre: "Créer des QR codes en lot",
