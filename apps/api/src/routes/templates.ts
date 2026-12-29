@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
-import { authMiddleware } from "../services/auth.js";
+import { requirePermission } from "../middlewares/api-key-auth.js";
 import { getPublicTemplate, listPublicTemplates } from "../services/admin.js";
 import { rateLimitMiddleware } from "../middlewares/rate-limit.js";
 import type { AppEnv } from "../types/index.js";
@@ -9,7 +9,7 @@ export const templatesRoutes = new Hono<AppEnv>();
 
 templatesRoutes.use(
   "*",
-  authMiddleware as unknown as import("hono").MiddlewareHandler<AppEnv>,
+  requirePermission("qrcodes:read") as unknown as import("hono").MiddlewareHandler<AppEnv>,
 );
 templatesRoutes.use(
   "*",

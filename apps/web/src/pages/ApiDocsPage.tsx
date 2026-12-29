@@ -22,7 +22,7 @@ const ETAPES = [
   {
     titre: 'Créez un QR code',
     texte: 'Avec le type « dynamique », la destination reste modifiable après impression. Notez l’id renvoyé.',
-    code: `curl -X POST "${API_URL}/qrcodes" \\
+    code: `curl -X POST "${API_URL}/v1/qrcodes" \\
   -H "X-API-Key: $CLE_API" \\
   -H "Content-Type: application/json" \\
   -d '{"type":"dynamique","contenu":"https://example.com/menu"}'`,
@@ -30,18 +30,22 @@ const ETAPES = [
   {
     titre: 'Téléchargez l’image',
     texte: 'En PNG, SVG ou PDF. Remplacez 42 par l’id de votre QR code.',
-    code: `curl "${API_URL}/qrcodes/42/download?format=svg" \\
+    code: `curl "${API_URL}/v1/qrcodes/42/download?format=svg" \\
   -H "X-API-Key: $CLE_API" \\
   -o qr.svg`,
   },
 ];
 
 const PERMISSIONS = [
-  ['qrcodes:read', 'Lister, lire et télécharger les QR codes, lire et simuler le routage'],
-  ['qrcodes:create', 'Créer des QR codes'],
+  ['qrcodes:read', 'Lister, lire et télécharger les QR codes, lire et simuler le routage, consulter la galerie de modèles'],
+  ['qrcodes:create', 'Créer des QR codes, un par un ou en lot'],
   ['qrcodes:update', 'Modifier les QR codes et leur routage'],
   ['qrcodes:delete', 'Supprimer des QR codes'],
   ['stats:read', 'Lire les statistiques de scans'],
+  ['fiches:read', 'Lister et lire les fiches et leurs modèles'],
+  ['fiches:create', 'Créer des fiches et des modèles de fiche'],
+  ['fiches:update', 'Modifier les fiches et leurs modèles'],
+  ['fiches:delete', 'Supprimer les fiches et leurs modèles'],
 ];
 
 const STATUTS = [
@@ -290,7 +294,7 @@ export default function ApiDocsPage() {
               ))}
             </dl>
             <p className="mt-4 leading-7 text-ink-soft">
-              Les fiches, les modèles, les clés et le compte demandent une session : le jeton{' '}
+              Les clés API et le compte demandent une session : le jeton{' '}
               <code className="font-data text-sm text-ink">accessToken</code> renvoyé par la{' '}
               <a href="#connexion" className="font-semibold underline decoration-signal underline-offset-4">connexion</a>, valable
               peu de temps.

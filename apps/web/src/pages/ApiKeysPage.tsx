@@ -9,6 +9,10 @@ const ALL_PERMISSIONS: PermissionCleApi[] = [
   'qrcodes:update',
   'qrcodes:delete',
   'stats:read',
+  'fiches:read',
+  'fiches:create',
+  'fiches:update',
+  'fiches:delete',
   'admin:campaigns',
   'admin:templates',
 ];
@@ -19,6 +23,10 @@ const USER_PERMISSIONS: PermissionCleApi[] = [
   'qrcodes:update',
   'qrcodes:delete',
   'stats:read',
+  'fiches:read',
+  'fiches:create',
+  'fiches:update',
+  'fiches:delete',
 ];
 
 function formatDate(value: Date | string | undefined): string {
@@ -53,6 +61,14 @@ function permissionLabel(permission: PermissionCleApi): string {
       return 'Supprimer des QR codes';
     case 'stats:read':
       return 'Lire les statistiques';
+    case 'fiches:read':
+      return 'Lire les fiches';
+    case 'fiches:create':
+      return 'Créer des fiches';
+    case 'fiches:update':
+      return 'Modifier des fiches';
+    case 'fiches:delete':
+      return 'Supprimer des fiches';
     case 'admin:campaigns':
       return 'Admin : campagnes';
     case 'admin:templates':

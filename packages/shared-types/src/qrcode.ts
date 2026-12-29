@@ -30,6 +30,8 @@ export interface QRCodeDesign {
 export interface QRCode {
   id: PublicId;
   idUtilisateur: PublicId;
+  /** Nom interne, jamais visible au scan. */
+  nom?: string;
   contenu: string;
   typeContenu: TypeContenuQR;
   estDynamique: boolean;
@@ -67,6 +69,9 @@ export interface QRCodeInternal {
 }
 
 export interface QRCodeInput {
+  nom?: string;
+  /** ISO 8601, QR dynamique uniquement. */
+  dateExpiration?: string;
   type?: TypeQR;
   /** Requis si `idFiche` est absent. */
   contenu?: string;
@@ -78,6 +83,10 @@ export interface QRCodeInput {
 }
 
 export interface QRCodeUpdateInput {
+  /** `null` retire le nom. */
+  nom?: string | null;
+  /** ISO 8601, QR dynamique uniquement. `null` retire l'expiration. */
+  dateExpiration?: string | null;
   contenu?: string;
   /** Type du nouveau contenu. Déduit du contenu côté API si absent. */
   typeContenu?: TypeContenuQR;

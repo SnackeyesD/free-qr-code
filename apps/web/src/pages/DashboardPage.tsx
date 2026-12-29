@@ -3,7 +3,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useDashboardStats } from '@/hooks/useDashboardStats';
 import { toQRCodeListItem, type RecentQRCode, type TopQRCode } from '@/lib/dashboardApi';
 import type { QRCode } from '@free-qr/shared-types';
- import { buildPreviewUrl } from '@/lib/qrPreview';
+ import { buildPreviewUrl, contenuImprime } from '@/lib/qrPreview';
 
 function formatDate(value: Date | string | undefined): string {
   if (!value) return '—';
@@ -23,7 +23,7 @@ function QRPreviewImage({ qr }: { qr: QRCode }) {
     );
   }
 
-  const previewUrl = buildPreviewUrl(qr.contenu, qr.parametres, 96);
+  const previewUrl = buildPreviewUrl(contenuImprime(qr), qr.parametres, 96);
   if (!previewUrl) {
     return (
       <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-paper-deep text-xs text-ink-soft">
@@ -62,9 +62,9 @@ function QRListItem({ qr, showScans }: { qr: QRCode; showScans?: boolean }) {
         <Link
           to={`/dashboard/qr/${qr.id}`}
           className="mt-0.5 block truncate text-sm font-semibold text-ink hover:text-ink"
-          title={qr.aliasCourt || qr.contenu}
+          title={qr.nom || qr.aliasCourt || qr.contenu}
         >
-          {qr.aliasCourt || qr.contenu}
+          {qr.nom || qr.aliasCourt || qr.contenu}
         </Link>
         <p className="truncate text-xs text-ink-soft" title={qr.contenu}>
           {qr.contenu}

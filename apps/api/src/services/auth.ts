@@ -127,18 +127,25 @@ function refreshCookieAttributes(isSecure: boolean): string {
   return isSecure ? 'Secure; SameSite=None; Partitioned' : 'SameSite=Lax';
 }
 
+/** Le cookie doit revenir sur l'adresse de renouvellement utilisée par le client. */
+function prefixeVersion(c: AppContext): string {
+  return c.req.path.startsWith('/v1/') ? '/v1' : '';
+}
+
 export function setAuthCookies(c: AppContext, pair: TokenPair) {
   const isSecure = !c.env.API_BASE_URL?.startsWith('http://localhost');
   const secureFlag = isSecure ? 'Secure;' : '';
   c.header('Set-Cookie', `accessToken=${pair.accessToken}; HttpOnly; ${secureFlag} SameSite=Lax; Path=/; Max-Age=${pair.accessExpiresAt - Math.floor(Date.now() / 1000)}`, { append: true });
-  c.header('Set-Cookie', `refreshToken=${pair.refreshToken}; HttpOnly; ${refreshCookieAttributes(isSecure)}; Path=/auth/refresh; Max-Age=${pair.refreshExpiresAt - Math.floor(Date.now() / 1000)}`, { append: true });
+  c.header('Set-Cookie', `refreshToken=${pair.refreshToken}; HttpOnly; ${refreshCookieAttributes(isSecure)}; Path=${prefixeVersion(c)}/auth/refresh; Max-Age=${pair.refreshExpiresAt - Math.floor(Date.now() / 1000)}`, { append: true });
 }
 
 export function clearAuthCookies(c: AppContext) {
   const isSecure = !c.env.API_BASE_URL?.startsWith('http://localhost');
   const secureFlag = isSecure ? 'Secure;' : '';
   c.header('Set-Cookie', `accessToken=; HttpOnly; ${secureFlag} SameSite=Lax; Path=/; Max-Age=0`, { append: true });
-  c.header('Set-Cookie', `refreshToken=; HttpOnly; ${refreshCookieAttributes(isSecure)}; Path=/auth/refresh; Max-Age=0`, { append: true });
+  for (const prefixe of ['', '/v1']) {
+    c.header('Set-Cookie', `refreshToken=; HttpOnly; ${refreshCookieAttributes(isSecure)}; Path=${prefixe}/auth/refresh; Max-Age=0`, { append: true });
+  }
 }
 
 export async function authMiddleware(c: AppContext, next: () => Promise<void>) {

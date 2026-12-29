@@ -1,9 +1,14 @@
-import type { ModeleQR, TypeContenuQR } from '@free-qr/shared-types';
+import type { ModeleQR, QRCode, TypeContenuQR } from '@free-qr/shared-types';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8787';
 
 function cleanHex(v: unknown): string | undefined {
   return typeof v === 'string' && /^#[0-9A-Fa-f]{6}$/.test(v) ? v : undefined;
+}
+
+/** Ce que l'image encode vraiment : l'adresse courte pour un QR dynamique. */
+export function contenuImprime(qr: Pick<QRCode, 'estDynamique' | 'aliasCourt' | 'contenu'>): string {
+  return qr.estDynamique && qr.aliasCourt ? `${API_BASE}/q/${qr.aliasCourt}` : qr.contenu;
 }
 
 export interface PreviewDesignInput {

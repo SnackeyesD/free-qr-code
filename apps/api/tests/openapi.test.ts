@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestApp, createTestEnv, createVerifiedUser, makeRequest } from "./setup.js";
-import { construireDocument, OPERATIONS, ROUTES_INTERNES } from "../src/openapi/document.js";
+import { cheminPublic, construireDocument, OPERATIONS, ROUTES_INTERNES } from "../src/openapi/document.js";
 import * as R from "../src/openapi/reponses.js";
 import { sha256 } from "../src/services/auth.js";
 
@@ -13,13 +13,16 @@ describe("OpenAPI", () => {
   });
 
   it("décrit chaque route, sans en inventer", () => {
-    const reelles = new Set(
+    const internes = (r: string) => ROUTES_INTERNES.some((i) => i.test(r) || i.test(r.replace(" /v1/", " /")));
+    const toutes = new Set(
       app.routes
         .filter((r) => r.method !== "ALL")
         .map((r) => `${r.method} ${r.path.replace(/:(\w+)/g, "{$1}")}`)
-        .filter((r) => !ROUTES_INTERNES.some((interne) => interne.test(r))),
+        .filter((r) => !internes(r)),
     );
-    const decrites = OPERATIONS.map((op) => `${op.methode.toUpperCase()} ${op.chemin}`);
+    // Un chemin sans version n'est qu'un alias de son équivalent /v1.
+    const reelles = [...toutes].filter((r) => !toutes.has(r.replace(" /", " /v1/")));
+    const decrites = OPERATIONS.map((op) => `${op.methode.toUpperCase()} ${cheminPublic(op)}`);
     expect([...decrites].sort()).toEqual([...reelles].sort());
     expect(new Set(OPERATIONS.map((op) => op.id)).size).toBe(OPERATIONS.length);
   });
@@ -49,7 +52,7 @@ describe("OpenAPI", () => {
       options: { params?: Record<string, string>; query?: string; body?: unknown; headers?: Record<string, string>; cookies?: string } = {},
     ) {
       const op = OPERATIONS.find((o) => o.id === id)!;
-      const chemin = op.chemin.replace(/\{(\w+)\}/g, (_, nom: string) => options.params![nom]);
+      const chemin = cheminPublic(op).replace(/\{(\w+)\}/g, (_, nom: string) => options.params![nom]);
       const res = await makeRequest(app, ctx.env, op.methode.toUpperCase(), chemin + (options.query ?? ""), {
         headers: options.headers ?? { Authorization: `Bearer ${jeton}` },
         body: options.body ?? op.exemple,
@@ -84,7 +87,7 @@ describe("OpenAPI", () => {
 
       // Clés API
       const cle = (await appeler("creerCleApi", {
-        body: { nom: "Doc", permissions: ["qrcodes:read", "qrcodes:create", "qrcodes:update", "qrcodes:delete", "stats:read"] },
+        body: { nom: "Doc", permissions: ["qrcodes:read", "qrcodes:create", "qrcodes:update", "qrcodes:delete", "stats:read", "fiches:read", "fiches:create", "fiches:update", "fiches:delete"] },
       })).json;
       const parCle = { "X-API-Key": cle.cle };
       await appeler("listerClesApi");
@@ -93,6 +96,7 @@ describe("OpenAPI", () => {
       // QR codes, uniquement avec la clé
       const qr = (await appeler("creerQRCode", { headers: parCle })).json;
       const params = { id: qr.id };
+      await appeler("creerLot", { headers: parCle });
       await appeler("listerQRCodes", { headers: parCle });
       await appeler("lireQRCode", { params, headers: parCle });
       await appeler("modifierQRCode", { params, headers: parCle });
@@ -120,26 +124,26 @@ describe("OpenAPI", () => {
       await appeler("apercuQR", { query: "?content=https%3A%2F%2Fexample.com", headers: {} });
       await appeler("sante", { headers: {} });
 
-      // Fiches
-      const modele = (await appeler("creerModeleFiche")).json;
-      await appeler("listerModelesFiche");
-      await appeler("lireModeleFiche", { params: { id: modele.id } });
-      await appeler("modifierModeleFiche", { params: { id: modele.id } });
-      const fiche = (await appeler("creerFiche")).json;
-      await appeler("listerFiches");
-      await appeler("lireFiche", { params: { id: fiche.id } });
-      await appeler("modifierFiche", { params: { id: fiche.id } });
+      // Fiches et galerie, avec la clé
+      const modele = (await appeler("creerModeleFiche", { headers: parCle })).json;
+      await appeler("listerModelesFiche", { headers: parCle });
+      await appeler("lireModeleFiche", { params: { id: modele.id }, headers: parCle });
+      await appeler("modifierModeleFiche", { params: { id: modele.id }, headers: parCle });
+      const fiche = (await appeler("creerFiche", { headers: parCle })).json;
+      await appeler("listerFiches", { headers: parCle });
+      await appeler("lireFiche", { params: { id: fiche.id }, headers: parCle });
+      await appeler("modifierFiche", { params: { id: fiche.id }, headers: parCle });
       await appeler("lireFichePublique", { params: { publicId: fiche.id }, headers: {} });
       await appeler("telechargerVCard", { params: { publicId: fiche.id }, headers: {} });
-      await appeler("supprimerFiche", { params: { id: fiche.id } });
-      await appeler("supprimerModeleFiche", { params: { id: modele.id } });
+      await appeler("supprimerFiche", { params: { id: fiche.id }, headers: parCle });
+      await appeler("supprimerModeleFiche", { params: { id: modele.id }, headers: parCle });
 
       // Galerie
       await ctx.env.DB.prepare(
         "INSERT INTO modeles (public_id, id_utilisateur, nom, type_contenu, parametres_par_defaut, est_public, date_creation) VALUES (?, ?, 'Menu', 'url', '{}', 1, ?)",
       ).bind("modele-doc", idUtilisateur, new Date().toISOString()).run();
-      expect((await appeler("listerModelesQR")).json.data.map((m: { id: string }) => m.id)).toContain("modele-doc");
-      await appeler("lireModeleQR", { params: { publicId: "modele-doc" } });
+      expect((await appeler("listerModelesQR", { headers: parCle })).json.data.map((m: { id: string }) => m.id)).toContain("modele-doc");
+      await appeler("lireModeleQR", { params: { publicId: "modele-doc" }, headers: parCle });
 
       // Compte
       await appeler("ajouterJournal", { body: { idQRCode: Number(qr.id), action: "activation", nouvelleValeur: { estActif: true } } });

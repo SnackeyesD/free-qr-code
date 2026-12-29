@@ -3,6 +3,7 @@ import { Link, useParams, useNavigate } from "react-router-dom";
 import type { Fiche } from "@free-qr/shared-types";
 import { QRPreview } from "@/components/QRPreview";
 import { useQR } from "@/hooks/useQR";
+import { contenuImprime } from "@/lib/qrPreview";
 import { ficheApi, ficheErrorMessage } from "@/lib/ficheApi";
 
 export default function QRDetailPage() {
@@ -73,8 +74,8 @@ export default function QRDetailPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="font-display text-3xl font-semibold text-ink tracking-[-0.02em]">
-            Détail du QR code
+          <h2 className="font-display text-3xl font-semibold text-ink tracking-[-0.02em] [overflow-wrap:anywhere]">
+            {qr.nom ?? "Détail du QR code"}
           </h2>
           <p className="mt-1 text-sm text-ink-soft">
             {qr.estDynamique ? "QR dynamique" : "QR statique"} •{" "}
@@ -133,7 +134,7 @@ export default function QRDetailPage() {
           <dl className="mt-4 space-y-3">
             <div>
               <dt className="text-xs font-medium text-ink-soft">
-                Contenu encodé
+                {qr.estDynamique ? "Destination" : "Contenu encodé"}
               </dt>
               <dd className="mt-1 break-all text-sm text-ink">
                 {qr.contenu}
@@ -164,7 +165,7 @@ export default function QRDetailPage() {
             {qr.dateExpiration && (
               <div>
                 <dt className="text-xs font-medium text-ink-soft">
-                  Date d'expiration
+                  {new Date(qr.dateExpiration) < new Date() ? "Expiré depuis le" : "Date d'expiration"}
                 </dt>
                 <dd className="mt-1 text-sm text-ink">
                   {new Date(qr.dateExpiration).toLocaleString("fr-FR")}
@@ -178,7 +179,7 @@ export default function QRDetailPage() {
           <h3 className="text-sm font-semibold text-ink">QR code</h3>
           <div className="mt-4 flex justify-center">
             <QRPreview
-              content={qr.contenu}
+              content={contenuImprime(qr)}
               design={qr.parametres}
               imageUrl={qr.urlImagePng ?? qr.urlImage}
               size={260}

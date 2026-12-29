@@ -63,6 +63,7 @@ export const QRCode = z
   .object({
     id: z.string().describe("Identifiant numérique, sous forme de texte"),
     idUtilisateur: z.string(),
+    nom: z.string().optional().describe("Nom interne, jamais visible au scan"),
     contenu: z.string().describe("Contenu encodé, ou destination actuelle d'un QR dynamique"),
     typeContenu,
     estDynamique: z.boolean(),
@@ -72,12 +73,13 @@ export const QRCode = z
     dateCreation: date,
     dateExpiration: date.optional(),
     nombreScansTotal: z.number().int(),
-    urlImage: z.string().optional().describe("URL signée et temporaire : ne la stockez pas, utilisez /download"),
+    urlImage: z.string().optional().describe("URL signée et temporaire, absente après une création en lot. Préférez /download"),
     idModele: z.string().optional(),
     idFiche: z.string().optional().describe("UUID de la fiche liée"),
   })
   .strict();
 export const PageQRCodes = page(QRCode);
+export const LotQRCodes = liste(QRCode);
 
 const periode = z.object({ from: z.string().optional(), to: z.string().optional() }).strict();
 
@@ -299,7 +301,8 @@ export const TableauDeBord = z
       z
         .object({
           id: z.number().int(),
-          nom: z.string(),
+          nom: z.string().describe("Nom du QR code, ou son contenu à défaut"),
+          contenu: z.string(),
           scansTotal: z.number().int(),
           aliasCourt: z.string().nullable(),
           estDynamique: z.boolean(),
@@ -311,7 +314,9 @@ export const TableauDeBord = z
       z
         .object({
           id: z.number().int(),
-          nom: z.string(),
+          nom: z.string().describe("Nom du QR code, ou son contenu à défaut"),
+          contenu: z.string(),
+          aliasCourt: z.string().nullable(),
           typeContenu,
           dateCreation: date,
           estActif: z.boolean(),

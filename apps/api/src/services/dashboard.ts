@@ -23,12 +23,15 @@ export interface UserDashboardStats {
   topQRcodes: Array<{
     id: number;
     nom: string;
+    contenu: string;
     scansTotal: number;
     aliasCourt: string | null;
   }>;
   recentQRCodes: Array<{
     id: number;
     nom: string;
+    contenu: string;
+    aliasCourt: string | null;
     typeContenu: string;
     dateCreation: string;
     estActif: boolean;
@@ -99,13 +102,14 @@ export async function getUserDashboardStats(
   const topQRCodes = await d1All<{
     id: number;
     nom: string;
+    contenu: string;
     scansTotal: number;
     aliasCourt: string | null;
     estDynamique: number;
     dateCreation: string;
   }>(
     env,
-    `SELECT q.id, q.contenu AS nom, q.nombre_scans_total AS scansTotal, q.alias_court AS aliasCourt,
+    `SELECT q.id, COALESCE(q.nom, q.contenu) AS nom, q.contenu, q.nombre_scans_total AS scansTotal, q.alias_court AS aliasCourt,
     q.est_dynamique AS estDynamique, q.date_creation AS dateCreation
      FROM qrcodes q
      WHERE q.id_utilisateur = ?
@@ -117,13 +121,15 @@ export async function getUserDashboardStats(
   const recentQRCodes = await d1All<{
     id: number;
     nom: string;
+    contenu: string;
+    aliasCourt: string | null;
     typeContenu: string;
     dateCreation: string;
     estActif: number;
     estDynamique: number;
   }>(
     env,
-    `SELECT q.id, q.contenu AS nom, q.type_contenu AS typeContenu, q.date_creation AS dateCreation, q.est_actif AS estActif, q.est_dynamique AS estDynamique
+    `SELECT q.id, COALESCE(q.nom, q.contenu) AS nom, q.contenu, q.type_contenu AS typeContenu, q.alias_court AS aliasCourt, q.date_creation AS dateCreation, q.est_actif AS estActif, q.est_dynamique AS estDynamique
      FROM qrcodes q
      WHERE q.id_utilisateur = ?
      ORDER BY q.date_creation DESC

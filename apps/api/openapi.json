@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "API Free QR Code",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "Créez, modifiez et suivez vos QR codes depuis votre propre code. Authentifiez-vous avec une clé API, envoyée depuis votre serveur dans l'en-tête `X-API-Key`. Limite indicative : 100 requêtes par minute et par adresse IP.",
     "license": {
       "name": "MIT",
@@ -42,11 +42,11 @@
     },
     {
       "name": "Fiches",
-      "description": "Pages publiques (cartes de visite, documents) à relier à un QR code. Session requise."
+      "description": "Pages publiques (cartes de visite, documents) à relier à un QR code."
     },
     {
       "name": "Modèles de QR",
-      "description": "Galerie de styles prêts à l'emploi. Session requise."
+      "description": "Galerie de styles prêts à l'emploi."
     },
     {
       "name": "Clés API",
@@ -62,7 +62,7 @@
     }
   ],
   "paths": {
-    "/qrcodes": {
+    "/v1/qrcodes": {
       "get": {
         "operationId": "listerQRCodes",
         "tags": [
@@ -189,7 +189,7 @@
           "QR codes"
         ],
         "summary": "Créer un QR code",
-        "description": "Statique par défaut. Avec `type: \"dynamique\"`, le QR encode une adresse courte et sa destination reste modifiable après impression. Fournissez `contenu` ou `idFiche`, pas les deux ; avec `idFiche`, le QR est toujours dynamique.",
+        "description": "Statique par défaut. Avec `type: \"dynamique\"`, le QR encode une adresse courte et sa destination reste modifiable après impression. Fournissez `contenu` ou `idFiche`, pas les deux ; avec `idFiche`, le QR est toujours dynamique. `dateExpiration` ne concerne que les QR dynamiques : passé cette date, le scan répond 410.",
         "security": [
           {
             "cleApi": []
@@ -206,6 +206,15 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "nom": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "dateExpiration": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
                   "type": {
                     "type": "string",
                     "enum": [
@@ -285,6 +294,7 @@
                 "additionalProperties": false
               },
               "example": {
+                "nom": "Menu terrasse",
                 "type": "dynamique",
                 "contenu": "https://example.com/menu",
                 "typeContenu": "url",
@@ -377,7 +387,210 @@
         }
       }
     },
-    "/qrcodes/{id}": {
+    "/v1/qrcodes/lot": {
+      "post": {
+        "operationId": "creerLot",
+        "tags": [
+          "QR codes"
+        ],
+        "summary": "Créer des QR codes en lot",
+        "description": "De 1 à 100 QR codes, renvoyés dans l'ordre d'envoi. Tout est créé, ou rien : une seule entrée invalide annule le lot. Les images se récupèrent ensuite avec `/download`.",
+        "security": [
+          {
+            "cleApi": []
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-permission": "qrcodes:create",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "qrcodes": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "nom": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "statique",
+                            "dynamique"
+                          ]
+                        },
+                        "contenu": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096
+                        },
+                        "typeContenu": {
+                          "type": "string",
+                          "enum": [
+                            "url",
+                            "texte",
+                            "email",
+                            "telephone",
+                            "sms",
+                            "wifi",
+                            "vcard",
+                            "geo",
+                            "pdf"
+                          ]
+                        },
+                        "dateExpiration": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "design": {
+                          "type": "object",
+                          "properties": {
+                            "couleur": {
+                              "type": "string",
+                              "pattern": "^#[0-9A-Fa-f]{6}$"
+                            },
+                            "background": {
+                              "type": "string",
+                              "pattern": "^#[0-9A-Fa-f]{6}$"
+                            },
+                            "logoUrl": {
+                              "type": "string",
+                              "format": "uri"
+                            },
+                            "taille": {
+                              "type": "integer",
+                              "minimum": 64,
+                              "maximum": 2048
+                            },
+                            "correction": {
+                              "type": "string",
+                              "enum": [
+                                "L",
+                                "M",
+                                "Q",
+                                "H"
+                              ]
+                            },
+                            "cadre": {
+                              "type": "boolean"
+                            },
+                            "formatImage": {
+                              "type": "string",
+                              "enum": [
+                                "png",
+                                "svg",
+                                "pdf"
+                              ]
+                            },
+                            "idModele": {
+                              "type": "string"
+                            }
+                          },
+                          "additionalProperties": {}
+                        }
+                      },
+                      "required": [
+                        "contenu"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1,
+                    "maxItems": 100
+                  }
+                },
+                "required": [
+                  "qrcodes"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "qrcodes": [
+                  {
+                    "nom": "Table 1",
+                    "type": "dynamique",
+                    "contenu": "https://example.com/table/1"
+                  },
+                  {
+                    "nom": "Table 2",
+                    "type": "dynamique",
+                    "contenu": "https://example.com/table/2"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Créé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LotQRCodes"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête invalide",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErreurValidation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Erreur"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Clé API ou session absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clé API n'a pas la permission requise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/qrcodes/{id}": {
       "get": {
         "operationId": "lireQRCode",
         "tags": [
@@ -473,7 +686,7 @@
           "QR codes"
         ],
         "summary": "Modifier un QR code",
-        "description": "Sur un QR dynamique, la nouvelle destination s'applique dès le prochain scan, sans réimprimer. Un QR statique déjà imprimé garde le contenu qu'il encode. `idFiche: null` délie la fiche.",
+        "description": "Sur un QR dynamique, la nouvelle destination s'applique dès le prochain scan, sans réimprimer. Un QR statique déjà imprimé garde le contenu qu'il encode. `idFiche: null` délie la fiche ; `nom: null` et `dateExpiration: null` effacent ces valeurs.",
         "security": [
           {
             "cleApi": []
@@ -501,6 +714,17 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "nom": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120,
+                    "nullable": true
+                  },
+                  "dateExpiration": {
+                    "type": "string",
+                    "format": "date-time",
+                    "nullable": true
+                  },
                   "contenu": {
                     "type": "string",
                     "minLength": 1,
@@ -747,7 +971,7 @@
         }
       }
     },
-    "/qrcodes/{id}/download": {
+    "/v1/qrcodes/{id}/download": {
       "get": {
         "operationId": "telechargerQRCode",
         "tags": [
@@ -872,7 +1096,7 @@
         }
       }
     },
-    "/qrcodes/{id}/stats": {
+    "/v1/qrcodes/{id}/stats": {
       "get": {
         "operationId": "statistiquesQRCode",
         "tags": [
@@ -989,7 +1213,7 @@
         }
       }
     },
-    "/qrcodes/{id}/routage": {
+    "/v1/qrcodes/{id}/routage": {
       "get": {
         "operationId": "lireRoutage",
         "tags": [
@@ -1325,7 +1549,7 @@
         }
       }
     },
-    "/qrcodes/{id}/routage/simuler": {
+    "/v1/qrcodes/{id}/routage/simuler": {
       "post": {
         "operationId": "simulerRoutage",
         "tags": [
@@ -1490,7 +1714,7 @@
         }
       }
     },
-    "/qrcodes/{id}/routage/stats": {
+    "/v1/qrcodes/{id}/routage/stats": {
       "get": {
         "operationId": "statistiquesRoutage",
         "tags": [
@@ -1606,7 +1830,7 @@
         }
       }
     },
-    "/qrcodes/{id}/routage/stats.csv": {
+    "/v1/qrcodes/{id}/routage/stats.csv": {
       "get": {
         "operationId": "exporterStatistiquesRoutage",
         "tags": [
@@ -1722,7 +1946,7 @@
         }
       }
     },
-    "/preview/qr": {
+    "/v1/preview/qr": {
       "get": {
         "operationId": "apercuQR",
         "tags": [
@@ -1891,7 +2115,7 @@
         }
       }
     },
-    "/public/fiches/{publicId}": {
+    "/v1/public/fiches/{publicId}": {
       "get": {
         "operationId": "lireFichePublique",
         "tags": [
@@ -1954,7 +2178,7 @@
         }
       }
     },
-    "/public/fiches/{publicId}/vcf": {
+    "/v1/public/fiches/{publicId}/vcf": {
       "get": {
         "operationId": "telechargerVCard",
         "tags": [
@@ -2041,7 +2265,7 @@
         }
       }
     },
-    "/fiches": {
+    "/v1/fiches": {
       "get": {
         "operationId": "listerFiches",
         "tags": [
@@ -2050,9 +2274,13 @@
         "summary": "Lister vos fiches",
         "security": [
           {
+            "cleApi": []
+          },
+          {
             "session": []
           }
         ],
+        "x-permission": "fiches:read",
         "parameters": [
           {
             "name": "page",
@@ -2114,7 +2342,27 @@
             }
           },
           "401": {
-            "description": "Session absente ou expirée",
+            "description": "Clé API ou session absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clé API n'a pas la permission requise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes",
             "content": {
               "application/json": {
                 "schema": {
@@ -2134,9 +2382,13 @@
         "description": "Fournissez `idModele` ou `schema`. Les clés de `valeurs` correspondent aux `cle` des champs. 16 Ko au maximum.",
         "security": [
           {
+            "cleApi": []
+          },
+          {
             "session": []
           }
         ],
+        "x-permission": "fiches:create",
         "requestBody": {
           "required": true,
           "content": {
@@ -2244,7 +2496,17 @@
             }
           },
           "401": {
-            "description": "Session absente ou expirée",
+            "description": "Clé API ou session absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clé API n'a pas la permission requise",
             "content": {
               "application/json": {
                 "schema": {
@@ -2262,11 +2524,21 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Trop de requêtes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
           }
         }
       }
     },
-    "/fiches/{id}": {
+    "/v1/fiches/{id}": {
       "get": {
         "operationId": "lireFiche",
         "tags": [
@@ -2275,9 +2547,13 @@
         "summary": "Lire une fiche",
         "security": [
           {
+            "cleApi": []
+          },
+          {
             "session": []
           }
         ],
+        "x-permission": "fiches:read",
         "parameters": [
           {
             "name": "id",
@@ -2301,7 +2577,17 @@
             }
           },
           "401": {
-            "description": "Session absente ou expirée",
+            "description": "Clé API ou session absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clé API n'a pas la permission requise",
             "content": {
               "application/json": {
                 "schema": {
@@ -2312,6 +2598,16 @@
           },
           "404": {
             "description": "Fiche introuvable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes",
             "content": {
               "application/json": {
                 "schema": {
@@ -2331,9 +2627,13 @@
         "description": "`estActive: false` archive la fiche : sa page publique répond alors 410.",
         "security": [
           {
+            "cleApi": []
+          },
+          {
             "session": []
           }
         ],
+        "x-permission": "fiches:update",
         "parameters": [
           {
             "name": "id",
@@ -2419,7 +2719,17 @@
             }
           },
           "401": {
-            "description": "Session absente ou expirée",
+            "description": "Clé API ou session absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clé API n'a pas la permission requise",
             "content": {
               "application/json": {
                 "schema": {
@@ -2430,6 +2740,16 @@
           },
           "404": {
             "description": "Fiche introuvable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes",
             "content": {
               "application/json": {
                 "schema": {
@@ -2448,9 +2768,13 @@
         "summary": "Supprimer une fiche",
         "security": [
           {
+            "cleApi": []
+          },
+          {
             "session": []
           }
         ],
+        "x-permission": "fiches:delete",
         "parameters": [
           {
             "name": "id",
@@ -2467,7 +2791,17 @@
             "description": "Supprimé, sans contenu"
           },
           "401": {
-            "description": "Session absente ou expirée",
+            "description": "Clé API ou session absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clé API n'a pas la permission requise",
             "content": {
               "application/json": {
                 "schema": {
@@ -2495,11 +2829,21 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Trop de requêtes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
           }
         }
       }
     },
-    "/fiches/modeles": {
+    "/v1/fiches/modeles": {
       "get": {
         "operationId": "listerModelesFiche",
         "tags": [
@@ -2508,9 +2852,13 @@
         "summary": "Lister les modèles de fiche",
         "security": [
           {
+            "cleApi": []
+          },
+          {
             "session": []
           }
         ],
+        "x-permission": "fiches:read",
         "responses": {
           "200": {
             "description": "Succès",
@@ -2523,7 +2871,27 @@
             }
           },
           "401": {
-            "description": "Session absente ou expirée",
+            "description": "Clé API ou session absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clé API n'a pas la permission requise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes",
             "content": {
               "application/json": {
                 "schema": {
@@ -2542,9 +2910,13 @@
         "summary": "Créer un modèle de fiche",
         "security": [
           {
+            "cleApi": []
+          },
+          {
             "session": []
           }
         ],
+        "x-permission": "fiches:create",
         "requestBody": {
           "required": true,
           "content": {
@@ -2632,7 +3004,27 @@
             }
           },
           "401": {
-            "description": "Session absente ou expirée",
+            "description": "Clé API ou session absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clé API n'a pas la permission requise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes",
             "content": {
               "application/json": {
                 "schema": {
@@ -2644,7 +3036,7 @@
         }
       }
     },
-    "/fiches/modeles/{id}": {
+    "/v1/fiches/modeles/{id}": {
       "get": {
         "operationId": "lireModeleFiche",
         "tags": [
@@ -2653,9 +3045,13 @@
         "summary": "Lire un modèle de fiche",
         "security": [
           {
+            "cleApi": []
+          },
+          {
             "session": []
           }
         ],
+        "x-permission": "fiches:read",
         "parameters": [
           {
             "name": "id",
@@ -2679,7 +3075,17 @@
             }
           },
           "401": {
-            "description": "Session absente ou expirée",
+            "description": "Clé API ou session absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clé API n'a pas la permission requise",
             "content": {
               "application/json": {
                 "schema": {
@@ -2690,6 +3096,16 @@
           },
           "404": {
             "description": "Modèle de fiche introuvable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes",
             "content": {
               "application/json": {
                 "schema": {
@@ -2708,9 +3124,13 @@
         "summary": "Modifier un modèle de fiche",
         "security": [
           {
+            "cleApi": []
+          },
+          {
             "session": []
           }
         ],
+        "x-permission": "fiches:update",
         "parameters": [
           {
             "name": "id",
@@ -2782,7 +3202,17 @@
             }
           },
           "401": {
-            "description": "Session absente ou expirée",
+            "description": "Clé API ou session absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clé API n'a pas la permission requise",
             "content": {
               "application/json": {
                 "schema": {
@@ -2793,6 +3223,16 @@
           },
           "404": {
             "description": "Modèle de fiche introuvable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes",
             "content": {
               "application/json": {
                 "schema": {
@@ -2811,9 +3251,13 @@
         "summary": "Supprimer un modèle de fiche",
         "security": [
           {
+            "cleApi": []
+          },
+          {
             "session": []
           }
         ],
+        "x-permission": "fiches:delete",
         "parameters": [
           {
             "name": "id",
@@ -2830,7 +3274,17 @@
             "description": "Supprimé, sans contenu"
           },
           "401": {
-            "description": "Session absente ou expirée",
+            "description": "Clé API ou session absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clé API n'a pas la permission requise",
             "content": {
               "application/json": {
                 "schema": {
@@ -2841,43 +3295,6 @@
           },
           "404": {
             "description": "Modèle de fiche introuvable",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Erreur"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/templates/publics": {
-      "get": {
-        "operationId": "listerModelesQR",
-        "tags": [
-          "Modèles de QR"
-        ],
-        "summary": "Lister la galerie",
-        "description": "200 modèles au maximum.",
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Succès",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ListeModelesQR"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Session absente ou expirée",
             "content": {
               "application/json": {
                 "schema": {
@@ -2899,7 +3316,68 @@
         }
       }
     },
-    "/templates/publics/{publicId}": {
+    "/v1/templates/publics": {
+      "get": {
+        "operationId": "listerModelesQR",
+        "tags": [
+          "Modèles de QR"
+        ],
+        "summary": "Lister la galerie",
+        "description": "200 modèles au maximum.",
+        "security": [
+          {
+            "cleApi": []
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-permission": "qrcodes:read",
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListeModelesQR"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Clé API ou session absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clé API n'a pas la permission requise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/templates/publics/{publicId}": {
       "get": {
         "operationId": "lireModeleQR",
         "tags": [
@@ -2908,9 +3386,13 @@
         "summary": "Lire un modèle",
         "security": [
           {
+            "cleApi": []
+          },
+          {
             "session": []
           }
         ],
+        "x-permission": "qrcodes:read",
         "parameters": [
           {
             "name": "publicId",
@@ -2934,7 +3416,17 @@
             }
           },
           "401": {
-            "description": "Session absente ou expirée",
+            "description": "Clé API ou session absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clé API n'a pas la permission requise",
             "content": {
               "application/json": {
                 "schema": {
@@ -2966,7 +3458,7 @@
         }
       }
     },
-    "/api-keys": {
+    "/v1/api-keys": {
       "get": {
         "operationId": "listerClesApi",
         "tags": [
@@ -3035,6 +3527,10 @@
                         "qrcodes:update",
                         "qrcodes:delete",
                         "stats:read",
+                        "fiches:read",
+                        "fiches:create",
+                        "fiches:update",
+                        "fiches:delete",
                         "admin:campaigns",
                         "admin:templates"
                       ]
@@ -3101,7 +3597,7 @@
         }
       }
     },
-    "/api-keys/{id}": {
+    "/v1/api-keys/{id}": {
       "get": {
         "operationId": "lireCleApi",
         "tags": [
@@ -3214,7 +3710,7 @@
         }
       }
     },
-    "/me": {
+    "/v1/me": {
       "get": {
         "operationId": "lireProfil",
         "tags": [
@@ -3332,7 +3828,7 @@
         }
       }
     },
-    "/me/sessions": {
+    "/v1/me/sessions": {
       "get": {
         "operationId": "listerSessions",
         "tags": [
@@ -3404,7 +3900,7 @@
         }
       }
     },
-    "/me/sessions/{id}": {
+    "/v1/me/sessions/{id}": {
       "delete": {
         "operationId": "revoquerSession",
         "tags": [
@@ -3471,7 +3967,7 @@
         }
       }
     },
-    "/dashboard": {
+    "/v1/dashboard": {
       "get": {
         "operationId": "tableauDeBord",
         "tags": [
@@ -3507,7 +4003,7 @@
         }
       }
     },
-    "/logs": {
+    "/v1/logs": {
       "get": {
         "operationId": "listerJournal",
         "tags": [
@@ -3707,7 +4203,7 @@
         }
       }
     },
-    "/auth/register": {
+    "/v1/auth/register": {
       "post": {
         "operationId": "inscription",
         "tags": [
@@ -3807,7 +4303,7 @@
         }
       }
     },
-    "/auth/login": {
+    "/v1/auth/login": {
       "post": {
         "operationId": "connexion",
         "tags": [
@@ -3896,7 +4392,7 @@
         }
       }
     },
-    "/auth/refresh": {
+    "/v1/auth/refresh": {
       "post": {
         "operationId": "renouvelerSession",
         "tags": [
@@ -3943,7 +4439,7 @@
         }
       }
     },
-    "/auth/logout": {
+    "/v1/auth/logout": {
       "post": {
         "operationId": "deconnexion",
         "tags": [
@@ -3979,7 +4475,7 @@
         }
       }
     },
-    "/auth/verify-email": {
+    "/v1/auth/verify-email": {
       "post": {
         "operationId": "verifierEmail",
         "tags": [
@@ -4051,7 +4547,7 @@
         }
       }
     },
-    "/auth/forgot-password": {
+    "/v1/auth/forgot-password": {
       "post": {
         "operationId": "motDePasseOublie",
         "tags": [
@@ -4124,7 +4620,7 @@
         }
       }
     },
-    "/auth/reset-password": {
+    "/v1/auth/reset-password": {
       "post": {
         "operationId": "reinitialiserMotDePasse",
         "tags": [
@@ -4550,6 +5046,10 @@
           "idUtilisateur": {
             "type": "string"
           },
+          "nom": {
+            "type": "string",
+            "description": "Nom interne, jamais visible au scan"
+          },
           "contenu": {
             "type": "string",
             "description": "Contenu encodé, ou destination actuelle d'un QR dynamique"
@@ -4629,7 +5129,7 @@
           },
           "urlImage": {
             "type": "string",
-            "description": "URL signée et temporaire : ne la stockez pas, utilisez /download"
+            "description": "URL signée et temporaire, absente après une création en lot. Préférez /download"
           },
           "idModele": {
             "type": "string"
@@ -5143,6 +5643,25 @@
           "page",
           "limit",
           "hasNext"
+        ],
+        "additionalProperties": false
+      },
+      "LotQRCodes": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QRCode"
+            }
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "data",
+          "total"
         ],
         "additionalProperties": false
       },
@@ -5864,6 +6383,10 @@
                   "type": "integer"
                 },
                 "nom": {
+                  "type": "string",
+                  "description": "Nom du QR code, ou son contenu à défaut"
+                },
+                "contenu": {
                   "type": "string"
                 },
                 "scansTotal": {
@@ -5884,6 +6407,7 @@
               "required": [
                 "id",
                 "nom",
+                "contenu",
                 "scansTotal",
                 "aliasCourt",
                 "estDynamique",
@@ -5901,7 +6425,15 @@
                   "type": "integer"
                 },
                 "nom": {
+                  "type": "string",
+                  "description": "Nom du QR code, ou son contenu à défaut"
+                },
+                "contenu": {
                   "type": "string"
+                },
+                "aliasCourt": {
+                  "type": "string",
+                  "nullable": true
                 },
                 "typeContenu": {
                   "type": "string",
@@ -5931,6 +6463,8 @@
               "required": [
                 "id",
                 "nom",
+                "contenu",
+                "aliasCourt",
                 "typeContenu",
                 "dateCreation",
                 "estActif",

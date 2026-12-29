@@ -39,24 +39,30 @@ app.get("/openapi.json", (c) => {
   return c.json(openapi);
 });
 
-app.route("/auth", authRoutes);
-app.route("/qrcodes", qrCodeRoutes);
-app.route("/fiches", ficheRoutes);
-app.route("/public/fiches", fichePubliqueRoutes);
-app.route("/templates", templatesRoutes);
-app.route("/qrcodes", routingRoutes);
-app.route("/qrcodes", statsRoutes);
+// API publique. `/v1` est l'adresse documentée ; les chemins sans version
+// restent servis pour le site et les intégrations existantes.
+const publique = new Hono<AppEnv>();
+publique.route("/auth", authRoutes);
+publique.route("/qrcodes", qrCodeRoutes);
+publique.route("/fiches", ficheRoutes);
+publique.route("/public/fiches", fichePubliqueRoutes);
+publique.route("/templates", templatesRoutes);
+publique.route("/qrcodes", routingRoutes);
+publique.route("/qrcodes", statsRoutes);
+publique.route("/me", userRoutes);
+publique.route("/api-keys", apiKeyRoutes);
+publique.route("/logs", logRoutes);
+publique.route("/preview", previewRoutes);
+publique.route("/dashboard", dashboardRoutes);
+app.route("/v1", publique);
+app.route("/", publique);
+
 app.route("/r2", r2Routes);
 app.route("/q", redirectRoutes);
 app.route("/c", consentRoutes);
 app.route("/consentement", consentementRoutes);
-app.route("/me", userRoutes);
 app.route("/admin", adminRoutes);
 app.route("/admin/dashboard", adminDashboardRoutes);
 app.route("/tracking", trackingRoutes);
-app.route("/api-keys", apiKeyRoutes);
-app.route("/logs", logRoutes);
-app.route("/preview", previewRoutes);
-app.route("/dashboard", dashboardRoutes);
 
 export default app;

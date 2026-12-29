@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type { QRCode } from '@free-qr/shared-types';
 import { Link } from 'react-router-dom';
- import { buildPreviewUrl } from '@/lib/qrPreview';
+import { buildPreviewUrl, contenuImprime } from '@/lib/qrPreview';
 interface QRCodeCardProps {
   qr: QRCode;
   onDelete?: (id: string) => void;
@@ -10,7 +10,7 @@ interface QRCodeCardProps {
 export function QRCodeCard({ qr, onDelete }: QRCodeCardProps) {
   const imageUrl = useMemo(() => {
     if (qr.urlImage) return qr.urlImage;
-    return buildPreviewUrl(qr.contenu, qr.parametres, 200);
+    return buildPreviewUrl(contenuImprime(qr), qr.parametres, 200);
   }, [qr]);
 
   const typeLabel = qr.estDynamique ? 'Dynamique' : 'Statique';
@@ -45,7 +45,7 @@ export function QRCodeCard({ qr, onDelete }: QRCodeCardProps) {
             to={`/dashboard/qr/${qr.id}`}
             className="mt-1 block truncate text-sm font-semibold text-ink hover:text-ink"
           >
-            {qr.aliasCourt || qr.contenu}
+            {qr.nom || qr.aliasCourt || qr.contenu}
           </Link>
           <p className="mt-0.5 truncate text-xs text-ink-soft" title={qr.contenu}>
             {qr.contenu}

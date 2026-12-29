@@ -14,12 +14,13 @@ import { routingConfigSchema, routingSimulationSchema } from "../validators/rout
 import { updateMeSchema } from "../validators/user.js";
 import * as R from "./reponses.js";
 
-type Permission = "qrcodes:read" | "qrcodes:create" | "qrcodes:update" | "qrcodes:delete" | "stats:read";
+type Permission = "qrcodes:read" | "qrcodes:create" | "qrcodes:update" | "qrcodes:delete" | "stats:read" | "fiches:read" | "fiches:create" | "fiches:update" | "fiches:delete";
 type NomSchema = Exclude<keyof typeof R, "Erreur" | "ErreurValidation">;
 
 export interface Operation {
   id: string;
   methode: "get" | "post" | "put" | "patch" | "delete";
+  /** Sans version : voir `cheminPublic`. */
   chemin: string;
   tag: string;
   titre: string;
@@ -80,8 +81,8 @@ export const TAGS = [
     description: "Envoyer un même QR dynamique vers des destinations différentes selon l'heure, le pays, la langue ou l'appareil.",
   },
   { name: "Public", description: "Adresses ouvertes, sans authentification." },
-  { name: "Fiches", description: "Pages publiques (cartes de visite, documents) à relier à un QR code. Session requise." },
-  { name: "Modèles de QR", description: "Galerie de styles prêts à l'emploi. Session requise." },
+  { name: "Fiches", description: "Pages publiques (cartes de visite, documents) à relier à un QR code." },
+  { name: "Modèles de QR", description: "Galerie de styles prêts à l'emploi." },
   { name: "Clés API", description: "Gérer vos clés. Session requise : une clé ne peut pas en créer une autre." },
   { name: "Compte", description: "Profil, sessions, journal et tableau de bord. Session requise." },
   { name: "Authentification", description: "Ouvrir et renouveler une session." },
@@ -96,11 +97,24 @@ export const OPERATIONS: Operation[] = [
   {
     id: "creerQRCode", methode: "post", chemin: "/qrcodes", tag: "QR codes", titre: "Créer un QR code",
     description:
-      "Statique par défaut. Avec `type: \"dynamique\"`, le QR encode une adresse courte et sa destination reste modifiable après impression. Fournissez `contenu` ou `idFiche`, pas les deux ; avec `idFiche`, le QR est toujours dynamique.",
+      "Statique par défaut. Avec `type: \"dynamique\"`, le QR encode une adresse courte et sa destination reste modifiable après impression. Fournissez `contenu` ou `idFiche`, pas les deux ; avec `idFiche`, le QR est toujours dynamique. `dateExpiration` ne concerne que les QR dynamiques : passé cette date, le scan répond 410.",
     acces: "qrcodes:create", corps: vQr.createQRCodeSchema,
-    exemple: { type: "dynamique", contenu: "https://example.com/menu", typeContenu: "url", design: { couleur: "#161812", correction: "Q" } },
+    exemple: { nom: "Menu terrasse", type: "dynamique", contenu: "https://example.com/menu", typeContenu: "url", design: { couleur: "#161812", correction: "Q" } },
     statut: 201, reponse: "QRCode",
     erreurs: { 404: FICHE_INTROUVABLE, 409: "La fiche est archivée" },
+  },
+  {
+    id: "creerLot", methode: "post", chemin: "/qrcodes/lot", tag: "QR codes", titre: "Créer des QR codes en lot",
+    description:
+      "De 1 à 100 QR codes, renvoyés dans l'ordre d'envoi. Tout est créé, ou rien : une seule entrée invalide annule le lot. Les images se récupèrent ensuite avec `/download`.",
+    acces: "qrcodes:create", corps: vQr.createLotSchema,
+    exemple: {
+      qrcodes: [
+        { nom: "Table 1", type: "dynamique", contenu: "https://example.com/table/1" },
+        { nom: "Table 2", type: "dynamique", contenu: "https://example.com/table/2" },
+      ],
+    },
+    statut: 201, reponse: "LotQRCodes",
   },
   {
     id: "lireQRCode", methode: "get", chemin: "/qrcodes/{id}", tag: "QR codes", titre: "Lire un QR code",
@@ -109,7 +123,7 @@ export const OPERATIONS: Operation[] = [
   {
     id: "modifierQRCode", methode: "patch", chemin: "/qrcodes/{id}", tag: "QR codes", titre: "Modifier un QR code",
     description:
-      "Sur un QR dynamique, la nouvelle destination s'applique dès le prochain scan, sans réimprimer. Un QR statique déjà imprimé garde le contenu qu'il encode. `idFiche: null` délie la fiche.",
+      "Sur un QR dynamique, la nouvelle destination s'applique dès le prochain scan, sans réimprimer. Un QR statique déjà imprimé garde le contenu qu'il encode. `idFiche: null` délie la fiche ; `nom: null` et `dateExpiration: null` effacent ces valeurs.",
     acces: "qrcodes:update", parametres: ID_QR, corps: vQr.updateQRCodeSchema, exemple: { contenu: "https://example.com/menu-ete" },
     reponse: "QRCode", erreurs: { 404: "QR code ou fiche introuvable", 409: "La fiche est archivée" },
   },
@@ -193,60 +207,60 @@ export const OPERATIONS: Operation[] = [
   },
   // --- Fiches
   {
-    id: "listerFiches", methode: "get", chemin: "/fiches", tag: "Fiches", titre: "Lister vos fiches", acces: "session",
+    id: "listerFiches", methode: "get", chemin: "/fiches", tag: "Fiches", titre: "Lister vos fiches", acces: "fiches:read",
     query: vFiche.listFichesSchema, reponse: "PageFiches",
   },
   {
     id: "creerFiche", methode: "post", chemin: "/fiches", tag: "Fiches", titre: "Créer une fiche",
     description: "Fournissez `idModele` ou `schema`. Les clés de `valeurs` correspondent aux `cle` des champs. 16 Ko au maximum.",
-    acces: "session", corps: vFiche.createFicheSchema,
+    acces: "fiches:create", corps: vFiche.createFicheSchema,
     exemple: { titre: "Carte de Grâce", schema: exempleSchemaFiche, valeurs: { prenom: "Grâce", nom: "Exemple", telephone: "+242060000000" } },
     statut: 201, reponse: "Fiche", erreurs: { 404: MODELE_INTROUVABLE },
   },
   {
-    id: "lireFiche", methode: "get", chemin: "/fiches/{id}", tag: "Fiches", titre: "Lire une fiche", acces: "session",
+    id: "lireFiche", methode: "get", chemin: "/fiches/{id}", tag: "Fiches", titre: "Lire une fiche", acces: "fiches:read",
     parametres: { id: "UUID de la fiche" }, reponse: "Fiche", erreurs: { 404: FICHE_INTROUVABLE },
   },
   {
     id: "modifierFiche", methode: "patch", chemin: "/fiches/{id}", tag: "Fiches", titre: "Modifier une fiche",
-    description: "`estActive: false` archive la fiche : sa page publique répond alors 410.", acces: "session",
+    description: "`estActive: false` archive la fiche : sa page publique répond alors 410.", acces: "fiches:update",
     parametres: { id: "UUID de la fiche" }, corps: vFiche.updateFicheSchema, exemple: { titre: "Carte de Grâce (2027)" },
     reponse: "Fiche", erreurs: { 404: FICHE_INTROUVABLE },
   },
   {
-    id: "supprimerFiche", methode: "delete", chemin: "/fiches/{id}", tag: "Fiches", titre: "Supprimer une fiche", acces: "session",
+    id: "supprimerFiche", methode: "delete", chemin: "/fiches/{id}", tag: "Fiches", titre: "Supprimer une fiche", acces: "fiches:delete",
     parametres: { id: "UUID de la fiche" }, statut: 204, erreurs: { 404: FICHE_INTROUVABLE, 409: "La fiche est encore liée à un QR code" },
   },
   {
     id: "listerModelesFiche", methode: "get", chemin: "/fiches/modeles", tag: "Fiches", titre: "Lister les modèles de fiche",
-    acces: "session", reponse: "ListeFichesModeles",
+    acces: "fiches:read", reponse: "ListeFichesModeles",
   },
   {
     id: "creerModeleFiche", methode: "post", chemin: "/fiches/modeles", tag: "Fiches", titre: "Créer un modèle de fiche",
-    acces: "session", corps: vFiche.createFicheModeleSchema, exemple: { nom: "Carte de visite", schema: exempleSchemaFiche },
+    acces: "fiches:create", corps: vFiche.createFicheModeleSchema, exemple: { nom: "Carte de visite", schema: exempleSchemaFiche },
     statut: 201, reponse: "FicheModele",
   },
   {
     id: "lireModeleFiche", methode: "get", chemin: "/fiches/modeles/{id}", tag: "Fiches", titre: "Lire un modèle de fiche",
-    acces: "session", parametres: { id: "UUID du modèle" }, reponse: "FicheModele", erreurs: { 404: MODELE_INTROUVABLE },
+    acces: "fiches:read", parametres: { id: "UUID du modèle" }, reponse: "FicheModele", erreurs: { 404: MODELE_INTROUVABLE },
   },
   {
     id: "modifierModeleFiche", methode: "patch", chemin: "/fiches/modeles/{id}", tag: "Fiches", titre: "Modifier un modèle de fiche",
-    acces: "session", parametres: { id: "UUID du modèle" }, corps: vFiche.updateFicheModeleSchema, exemple: { nom: "Carte équipe" },
+    acces: "fiches:update", parametres: { id: "UUID du modèle" }, corps: vFiche.updateFicheModeleSchema, exemple: { nom: "Carte équipe" },
     reponse: "FicheModele", erreurs: { 404: MODELE_INTROUVABLE },
   },
   {
     id: "supprimerModeleFiche", methode: "delete", chemin: "/fiches/modeles/{id}", tag: "Fiches", titre: "Supprimer un modèle de fiche",
-    acces: "session", parametres: { id: "UUID du modèle" }, statut: 204, erreurs: { 404: MODELE_INTROUVABLE },
+    acces: "fiches:delete", parametres: { id: "UUID du modèle" }, statut: 204, erreurs: { 404: MODELE_INTROUVABLE },
   },
   // --- Modèles de QR
   {
     id: "listerModelesQR", methode: "get", chemin: "/templates/publics", tag: "Modèles de QR", titre: "Lister la galerie",
-    description: "200 modèles au maximum.", acces: "session", reponse: "ListeModelesQR",
+    description: "200 modèles au maximum.", acces: "qrcodes:read", reponse: "ListeModelesQR",
   },
   {
     id: "lireModeleQR", methode: "get", chemin: "/templates/publics/{publicId}", tag: "Modèles de QR", titre: "Lire un modèle",
-    acces: "session", parametres: { publicId: "Identifiant public du modèle" }, reponse: "ModeleQR", erreurs: { 404: "Modèle introuvable" },
+    acces: "qrcodes:read", parametres: { publicId: "Identifiant public du modèle" }, reponse: "ModeleQR", erreurs: { 404: "Modèle introuvable" },
   },
   // --- Clés API
   {
@@ -346,6 +360,11 @@ export const ROUTES_INTERNES = [
   /^\w+ \/consentement(\/|$)/,
 ];
 
+/** Adresse documentée. `/q` est imprimé dans les QR codes : il n'a pas de version. */
+export function cheminPublic(op: Operation): string {
+  return /^\/(q\/|health$)/.test(op.chemin) ? op.chemin : `/v1${op.chemin}`;
+}
+
 type Json = Record<string, unknown>;
 
 /** `z.null()` devient `{enum:["null"]}` : OpenAPI 3.0 attend `nullable` sur un type. */
@@ -374,7 +393,7 @@ function versJson(schema: z.ZodTypeAny): Json {
   return corrigerNull(json) as Json;
 }
 
-const LIMITE = /^\/(qrcodes|templates|preview|public)|^\/auth\/(register|login|refresh|forgot-password|reset-password)$/;
+const LIMITE = /^\/(qrcodes|fiches|templates|preview|public)|^\/auth\/(register|login|refresh|forgot-password|reset-password)$/;
 
 function decrire(op: Operation): Json {
   const ref = (nom: string) => ({ $ref: `#/components/schemas/${nom}` });
@@ -465,13 +484,13 @@ export function construireDocument(): Json {
   const partages = new Map(PARTAGES.map(([nom, schema]) => [JSON.stringify(versJson(schema)), nom]));
   const schemas = { ...Object.fromEntries(PARTAGES), ...R } as Record<string, z.ZodTypeAny>;
   const paths: Record<string, Json> = {};
-  for (const op of OPERATIONS) (paths[op.chemin] ??= {})[op.methode] = decrire(op);
+  for (const op of OPERATIONS) (paths[cheminPublic(op)] ??= {})[op.methode] = decrire(op);
 
   return {
     openapi: "3.0.3",
     info: {
       title: "API Free QR Code",
-      version: "1.0.0",
+      version: "1.1.0",
       description:
         "Créez, modifiez et suivez vos QR codes depuis votre propre code. Authentifiez-vous avec une clé API, envoyée depuis votre serveur dans l'en-tête `X-API-Key`. Limite indicative : 100 requêtes par minute et par adresse IP.",
       license: { name: "MIT", url: "https://github.com/SnackeyesD/free-qr-code/blob/main/LICENSE" },
