@@ -17,7 +17,6 @@ dashboardRoutes.use(
 
 dashboardRoutes.get("/", async (c) => {
   const userId = c.get("userId");
-  console.log("L'id", userId);
   if (!userId) {
     throw new HTTPException(401, { message: "Authentification requise" });
   }

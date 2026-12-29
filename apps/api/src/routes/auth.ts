@@ -184,7 +184,6 @@ authRoutes.post("/register", zValidator("json", registerSchema), async (c) => {
     .run();
 
   const verifyLink = `${c.env.FRONTEND_URL}/verify-email?token=${verificationTokenPlain}`;
-  console.log("Les information du verify", verifyLink);
 
   // Envoi asynchrone, ne bloque pas la réponse à l'utilisateur
   c.executionCtx.waitUntil(
@@ -235,8 +234,6 @@ authRoutes.post("/login", zValidator("json", loginSchema), async (c) => {
     .prepare("SELECT * FROM utilisateurs WHERE email = ?")
     .bind(data.email.toLowerCase().trim())
     .first<UserRow>();
-  console.log("Data");
-  console.log(data);
   if (!row || !(await verifyPassword(data.motDePasse, row.mot_de_passe))) {
     throw new HTTPException(401, { message: "Invalid credentials" });
   }
@@ -272,7 +269,6 @@ authRoutes.post("/login", zValidator("json", loginSchema), async (c) => {
     )
     .run();
   setAuthCookies(c, pair);
-  console.log("ok");
   return c.json({
     accessToken: pair.accessToken,
     expiresAt: pair.accessExpiresAt,
@@ -367,7 +363,6 @@ authRoutes.post(
 
     const tokenHash = await sha256(token);
 
-    console.log("le token réçu ", tokenHash);
     const tokenRow = await db
       .prepare("SELECT * FROM tokens_email WHERE token_hash = ? AND type = ? ")
       .bind(tokenHash, "verification")
@@ -377,7 +372,6 @@ authRoutes.post(
         date_expiration: string;
       }>();
 
-    console.log("Les comparaisons ", tokenRow);
     if (!tokenRow) {
       throw new HTTPException(400, {
         message: "Invalid or expired verification token",
