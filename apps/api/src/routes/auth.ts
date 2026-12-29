@@ -25,7 +25,7 @@ import {
 } from "../services/auth.js";
 import type { AppContext, AppEnv } from "../types/index.js";
 
-const registerSchema = z.object({
+export const registerSchema = z.object({
   email: z
     .string()
     .email()
@@ -38,7 +38,7 @@ const registerSchema = z.object({
   consentementMarketing: z.boolean(),
 });
 
-const loginSchema = z.object({
+export const loginSchema = z.object({
   email: z
     .string()
     .email()
@@ -46,18 +46,18 @@ const loginSchema = z.object({
   motDePasse: z.string().min(1),
 });
 
-const verifyEmailSchema = z.object({
+export const verifyEmailSchema = z.object({
   token: z.string().min(1),
 });
 
-const forgotPasswordSchema = z.object({
+export const forgotPasswordSchema = z.object({
   email: z
     .string()
     .email()
     .transform((v) => v.toLowerCase().trim()),
 });
 
-const resetPasswordSchema = z.object({
+export const resetPasswordSchema = z.object({
   token: z.string().min(1),
   motDePasse: z.string().min(8),
 });

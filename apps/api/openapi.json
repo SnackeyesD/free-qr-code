@@ -1,0 +1,5955 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API Free QR Code",
+    "version": "1.0.0",
+    "description": "Créez, modifiez et suivez vos QR codes depuis votre propre code. Authentifiez-vous avec une clé API, envoyée depuis votre serveur dans l'en-tête `X-API-Key`. Limite indicative : 100 requêtes par minute et par adresse IP.",
+    "license": {
+      "name": "MIT",
+      "url": "https://github.com/SnackeyesD/free-qr-code/blob/main/LICENSE"
+    },
+    "contact": {
+      "name": "Free QR Code",
+      "url": "https://github.com/SnackeyesD/free-qr-code/issues"
+    }
+  },
+  "externalDocs": {
+    "description": "Guide de démarrage",
+    "url": "https://free-qr-code-saas.getcongo.com/docs/api"
+  },
+  "servers": [
+    {
+      "url": "https://free-qr-api.messiasayi.workers.dev",
+      "description": "Production"
+    }
+  ],
+  "tags": [
+    {
+      "name": "QR codes",
+      "description": "Créer, lister, modifier et télécharger vos QR codes."
+    },
+    {
+      "name": "Statistiques",
+      "description": "Suivre les scans d'un QR code."
+    },
+    {
+      "name": "Routage",
+      "description": "Envoyer un même QR dynamique vers des destinations différentes selon l'heure, le pays, la langue ou l'appareil."
+    },
+    {
+      "name": "Public",
+      "description": "Adresses ouvertes, sans authentification."
+    },
+    {
+      "name": "Fiches",
+      "description": "Pages publiques (cartes de visite, documents) à relier à un QR code. Session requise."
+    },
+    {
+      "name": "Modèles de QR",
+      "description": "Galerie de styles prêts à l'emploi. Session requise."
+    },
+    {
+      "name": "Clés API",
+      "description": "Gérer vos clés. Session requise : une clé ne peut pas en créer une autre."
+    },
+    {
+      "name": "Compte",
+      "description": "Profil, sessions, journal et tableau de bord. Session requise."
+    },
+    {
+      "name": "Authentification",
+      "description": "Ouvrir et renouveler une session."
+    }
+  ],
+  "paths": {
+    "/qrcodes": {
+      "get": {
+        "operationId": "listerQRCodes",
+        "tags": [
+          "QR codes"
+        ],
+        "summary": "Lister vos QR codes",
+        "description": "Du plus récent au plus ancien.",
+        "security": [
+          {
+            "cleApi": []
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-permission": "qrcodes:read",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "statique",
+                "dynamique"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageQRCodes"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête invalide",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErreurValidation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Erreur"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Clé API ou session absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clé API n'a pas la permission requise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "creerQRCode",
+        "tags": [
+          "QR codes"
+        ],
+        "summary": "Créer un QR code",
+        "description": "Statique par défaut. Avec `type: \"dynamique\"`, le QR encode une adresse courte et sa destination reste modifiable après impression. Fournissez `contenu` ou `idFiche`, pas les deux ; avec `idFiche`, le QR est toujours dynamique.",
+        "security": [
+          {
+            "cleApi": []
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-permission": "qrcodes:create",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "statique",
+                      "dynamique"
+                    ]
+                  },
+                  "contenu": {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  "typeContenu": {
+                    "type": "string",
+                    "enum": [
+                      "url",
+                      "texte",
+                      "email",
+                      "telephone",
+                      "sms",
+                      "wifi",
+                      "vcard",
+                      "geo",
+                      "pdf"
+                    ]
+                  },
+                  "idFiche": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "design": {
+                    "type": "object",
+                    "properties": {
+                      "couleur": {
+                        "type": "string",
+                        "pattern": "^#[0-9A-Fa-f]{6}$"
+                      },
+                      "background": {
+                        "type": "string",
+                        "pattern": "^#[0-9A-Fa-f]{6}$"
+                      },
+                      "logoUrl": {
+                        "type": "string",
+                        "format": "uri"
+                      },
+                      "taille": {
+                        "type": "integer",
+                        "minimum": 64,
+                        "maximum": 2048
+                      },
+                      "correction": {
+                        "type": "string",
+                        "enum": [
+                          "L",
+                          "M",
+                          "Q",
+                          "H"
+                        ]
+                      },
+                      "cadre": {
+                        "type": "boolean"
+                      },
+                      "formatImage": {
+                        "type": "string",
+                        "enum": [
+                          "png",
+                          "svg",
+                          "pdf"
+                        ]
+                      },
+                      "idModele": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": {}
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "type": "dynamique",
+                "contenu": "https://example.com/menu",
+                "typeContenu": "url",
+                "design": {
+                  "couleur": "#161812",
+                  "correction": "Q"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Créé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QRCode"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête invalide",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErreurValidation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Erreur"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Clé API ou session absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clé API n'a pas la permission requise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Fiche introuvable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "La fiche est archivée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/qrcodes/{id}": {
+      "get": {
+        "operationId": "lireQRCode",
+        "tags": [
+          "QR codes"
+        ],
+        "summary": "Lire un QR code",
+        "security": [
+          {
+            "cleApi": []
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-permission": "qrcodes:read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Identifiant numérique du QR code",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QRCode"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Identifiant invalide",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Clé API ou session absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clé API n'a pas la permission requise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "QR code introuvable, ou appartenant à un autre compte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "modifierQRCode",
+        "tags": [
+          "QR codes"
+        ],
+        "summary": "Modifier un QR code",
+        "description": "Sur un QR dynamique, la nouvelle destination s'applique dès le prochain scan, sans réimprimer. Un QR statique déjà imprimé garde le contenu qu'il encode. `idFiche: null` délie la fiche.",
+        "security": [
+          {
+            "cleApi": []
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-permission": "qrcodes:update",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Identifiant numérique du QR code",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "contenu": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "typeContenu": {
+                    "type": "string",
+                    "enum": [
+                      "url",
+                      "texte",
+                      "email",
+                      "telephone",
+                      "sms",
+                      "wifi",
+                      "vcard",
+                      "geo",
+                      "pdf"
+                    ]
+                  },
+                  "idFiche": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  },
+                  "estActif": {
+                    "type": "boolean"
+                  },
+                  "parametres": {
+                    "type": "object",
+                    "properties": {
+                      "couleur": {
+                        "type": "string",
+                        "pattern": "^#[0-9A-Fa-f]{6}$"
+                      },
+                      "background": {
+                        "type": "string",
+                        "pattern": "^#[0-9A-Fa-f]{6}$"
+                      },
+                      "logoUrl": {
+                        "type": "string",
+                        "format": "uri"
+                      },
+                      "taille": {
+                        "type": "integer",
+                        "minimum": 64,
+                        "maximum": 2048
+                      },
+                      "correction": {
+                        "type": "string",
+                        "enum": [
+                          "L",
+                          "M",
+                          "Q",
+                          "H"
+                        ]
+                      },
+                      "cadre": {
+                        "type": "boolean"
+                      },
+                      "formatImage": {
+                        "type": "string",
+                        "enum": [
+                          "png",
+                          "svg",
+                          "pdf"
+                        ]
+                      },
+                      "idModele": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": {}
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "contenu": "https://example.com/menu-ete"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QRCode"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête invalide",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErreurValidation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Erreur"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Clé API ou session absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clé API n'a pas la permission requise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "QR code ou fiche introuvable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "La fiche est archivée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "supprimerQRCode",
+        "tags": [
+          "QR codes"
+        ],
+        "summary": "Supprimer un QR code",
+        "description": "Définitif : les QR dynamiques déjà imprimés cessent de fonctionner. Pour une coupure temporaire, modifiez `estActif`.",
+        "security": [
+          {
+            "cleApi": []
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-permission": "qrcodes:delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Identifiant numérique du QR code",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Supprimé, sans contenu"
+          },
+          "400": {
+            "description": "Identifiant invalide",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Clé API ou session absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clé API n'a pas la permission requise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "QR code introuvable, ou appartenant à un autre compte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/qrcodes/{id}/download": {
+      "get": {
+        "operationId": "telechargerQRCode",
+        "tags": [
+          "QR codes"
+        ],
+        "summary": "Télécharger l'image",
+        "security": [
+          {
+            "cleApi": []
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-permission": "qrcodes:read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Identifiant numérique du QR code",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "png",
+                "svg",
+                "pdf"
+              ],
+              "default": "png"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête invalide",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErreurValidation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Erreur"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Clé API ou session absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clé API n'a pas la permission requise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "QR code introuvable, ou appartenant à un autre compte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/qrcodes/{id}/stats": {
+      "get": {
+        "operationId": "statistiquesQRCode",
+        "tags": [
+          "Statistiques"
+        ],
+        "summary": "Statistiques de scans",
+        "description": "Dates au format AAAA-MM-JJ, bornes incluses, en UTC. Sans dates : tout l'historique.",
+        "security": [
+          {
+            "cleApi": []
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-permission": "stats:read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Identifiant numérique du QR code",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Statistiques"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête invalide",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErreurValidation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Erreur"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Clé API ou session absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission manquante, ou QR code d'un autre compte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "QR code introuvable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/qrcodes/{id}/routage": {
+      "get": {
+        "operationId": "lireRoutage",
+        "tags": [
+          "Routage"
+        ],
+        "summary": "Lire le routage",
+        "security": [
+          {
+            "cleApi": []
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-permission": "qrcodes:read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Identifiant numérique du QR code",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EtatRoutage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Identifiant invalide",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Clé API ou session absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clé API n'a pas la permission requise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "QR code introuvable, ou appartenant à un autre compte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "enregistrerRoutage",
+        "tags": [
+          "Routage"
+        ],
+        "summary": "Enregistrer le routage",
+        "description": "Remplace toute la configuration. Les règles sont évaluées par `priorite` croissante, la première qui correspond gagne ; sinon `defaut` est servi. QR dynamiques uniquement. Un routage actif exige au moins deux variantes.",
+        "security": [
+          {
+            "cleApi": []
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-permission": "qrcodes:update",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Identifiant numérique du QR code",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoutingConfig"
+              },
+              "example": {
+                "version": 1,
+                "actif": true,
+                "fuseau": "Africa/Brazzaville",
+                "defaut": "accueil",
+                "variantes": [
+                  {
+                    "id": "accueil",
+                    "libelle": "Site",
+                    "typeSortie": "url",
+                    "contenu": "https://example.com"
+                  },
+                  {
+                    "id": "midi",
+                    "libelle": "Menu du midi",
+                    "typeSortie": "url",
+                    "contenu": "https://example.com/midi"
+                  }
+                ],
+                "regles": [
+                  {
+                    "id": "regle-midi",
+                    "priorite": 1,
+                    "varianteId": "midi",
+                    "conditions": {
+                      "jours": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5
+                      ],
+                      "heureMin": "11:30",
+                      "heureMax": "14:30"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EtatRoutage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête invalide",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErreurValidation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Erreur"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Clé API ou session absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Routage réservé au plan Pro (limite non active aujourd'hui)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clé API n'a pas la permission requise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "QR code introuvable, ou appartenant à un autre compte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "supprimerRoutage",
+        "tags": [
+          "Routage"
+        ],
+        "summary": "Supprimer le routage",
+        "description": "Le QR code retrouve sa destination habituelle.",
+        "security": [
+          {
+            "cleApi": []
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-permission": "qrcodes:update",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Identifiant numérique du QR code",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EtatRoutage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Identifiant invalide",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Clé API ou session absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clé API n'a pas la permission requise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "QR code introuvable, ou appartenant à un autre compte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/qrcodes/{id}/routage/simuler": {
+      "post": {
+        "operationId": "simulerRoutage",
+        "tags": [
+          "Routage"
+        ],
+        "summary": "Simuler un scan",
+        "description": "Indique la destination servie et pourquoi, sans compter de scan. `config` permet de tester une configuration non enregistrée.",
+        "security": [
+          {
+            "cleApi": []
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-permission": "qrcodes:read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Identifiant numérique du QR code",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "config": {
+                    "$ref": "#/components/schemas/RoutingConfig"
+                  },
+                  "pays": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}$"
+                  },
+                  "langue": {
+                    "type": "string",
+                    "pattern": "^[a-z]{2}$"
+                  },
+                  "ville": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "appareil": {
+                    "type": "string",
+                    "enum": [
+                      "mobile",
+                      "tablet",
+                      "desktop"
+                    ]
+                  },
+                  "scansAppareil": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  },
+                  "date": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "graine": {
+                    "type": "string",
+                    "maxLength": 200
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "pays": "CG",
+                "langue": "fr",
+                "appareil": "mobile",
+                "date": "2027-01-04T12:00:00+01:00"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Simulation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête invalide",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErreurValidation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Erreur"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Clé API ou session absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clé API n'a pas la permission requise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "QR code introuvable, ou appartenant à un autre compte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "La configuration ne permet pas de choisir une destination",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/qrcodes/{id}/routage/stats": {
+      "get": {
+        "operationId": "statistiquesRoutage",
+        "tags": [
+          "Routage"
+        ],
+        "summary": "Scans par variante",
+        "security": [
+          {
+            "cleApi": []
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-permission": "stats:read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Identifiant numérique du QR code",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatistiquesRoutage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête invalide",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErreurValidation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Erreur"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Clé API ou session absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clé API n'a pas la permission requise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "QR code introuvable, ou appartenant à un autre compte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/qrcodes/{id}/routage/stats.csv": {
+      "get": {
+        "operationId": "exporterStatistiquesRoutage",
+        "tags": [
+          "Routage"
+        ],
+        "summary": "Exporter les scans par variante",
+        "security": [
+          {
+            "cleApi": []
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-permission": "stats:read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Identifiant numérique du QR code",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête invalide",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErreurValidation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Erreur"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Clé API ou session absente, invalide ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La clé API n'a pas la permission requise",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "QR code introuvable, ou appartenant à un autre compte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/preview/qr": {
+      "get": {
+        "operationId": "apercuQR",
+        "tags": [
+          "Public"
+        ],
+        "summary": "Aperçu SVG d'un QR code",
+        "description": "Génère une image sans rien enregistrer. Pensez à encoder `content` dans l'URL.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "content",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          },
+          {
+            "name": "couleur",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            }
+          },
+          {
+            "name": "background",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 64,
+              "maximum": 600,
+              "default": 400
+            }
+          },
+          {
+            "name": "correction",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "L",
+                "M",
+                "Q",
+                "H"
+              ],
+              "default": "M"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête invalide",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErreurValidation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Erreur"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/q/{aliasCourt}": {
+      "get": {
+        "operationId": "scannerQR",
+        "tags": [
+          "Public"
+        ],
+        "summary": "Ouvrir un QR dynamique",
+        "description": "L'adresse encodée dans l'image, appelée à chaque scan. Redirige vers la destination, ou renvoie directement le contenu (vCard, texte, Wi-Fi…). Chaque appel compte comme un scan.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "aliasCourt",
+            "in": "path",
+            "required": true,
+            "description": "Alias court du QR code",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "text/vcard": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "302": {
+            "description": "Redirection vers la destination, ou vers la page de consentement si le QR compte les visites par appareil"
+          },
+          "404": {
+            "description": "QR code inconnu ou désactivé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "QR code expiré",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/public/fiches/{publicId}": {
+      "get": {
+        "operationId": "lireFichePublique",
+        "tags": [
+          "Public"
+        ],
+        "summary": "Lire une fiche publique",
+        "security": [],
+        "parameters": [
+          {
+            "name": "publicId",
+            "in": "path",
+            "required": true,
+            "description": "UUID de la fiche",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FichePublique"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Fiche introuvable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Fiche archivée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/public/fiches/{publicId}/vcf": {
+      "get": {
+        "operationId": "telechargerVCard",
+        "tags": [
+          "Public"
+        ],
+        "summary": "Télécharger la vCard",
+        "description": "Réservé aux fiches de nature `carte`.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "publicId",
+            "in": "path",
+            "required": true,
+            "description": "UUID de la fiche",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "text/vcard": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Fiche introuvable, ou qui n'est pas une carte de visite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Fiche archivée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "sante",
+        "tags": [
+          "Public"
+        ],
+        "summary": "État du service",
+        "description": "Répond `{\"status\":\"ok\"}`.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fiches": {
+      "get": {
+        "operationId": "listerFiches",
+        "tags": [
+          "Fiches"
+        ],
+        "summary": "Lister vos fiches",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageFiches"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête invalide",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErreurValidation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Erreur"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "creerFiche",
+        "tags": [
+          "Fiches"
+        ],
+        "summary": "Créer une fiche",
+        "description": "Fournissez `idModele` ou `schema`. Les clés de `valeurs` correspondent aux `cle` des champs. 16 Ko au maximum.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "titre": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "idModele": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "schema": {
+                    "$ref": "#/components/schemas/SchemaFiche"
+                  },
+                  "valeurs": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 10000,
+                          "nullable": true
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "boolean"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "titre",
+                  "valeurs"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "titre": "Carte de Grâce",
+                "schema": {
+                  "version": 1,
+                  "nature": "carte",
+                  "champs": [
+                    {
+                      "cle": "prenom",
+                      "libelle": "Prénom",
+                      "type": "texte",
+                      "obligatoire": true
+                    },
+                    {
+                      "cle": "nom",
+                      "libelle": "Nom",
+                      "type": "texte",
+                      "obligatoire": true
+                    },
+                    {
+                      "cle": "telephone",
+                      "libelle": "Téléphone",
+                      "type": "telephone"
+                    }
+                  ]
+                },
+                "valeurs": {
+                  "prenom": "Grâce",
+                  "nom": "Exemple",
+                  "telephone": "+242060000000"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Créé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Fiche"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête invalide",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErreurValidation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Erreur"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Modèle de fiche introuvable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fiches/{id}": {
+      "get": {
+        "operationId": "lireFiche",
+        "tags": [
+          "Fiches"
+        ],
+        "summary": "Lire une fiche",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "UUID de la fiche",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Fiche"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Fiche introuvable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "modifierFiche",
+        "tags": [
+          "Fiches"
+        ],
+        "summary": "Modifier une fiche",
+        "description": "`estActive: false` archive la fiche : sa page publique répond alors 410.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "UUID de la fiche",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "titre": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "schema": {
+                    "$ref": "#/components/schemas/SchemaFiche"
+                  },
+                  "valeurs": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 10000,
+                          "nullable": true
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "boolean"
+                        }
+                      ]
+                    }
+                  },
+                  "estActive": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "titre": "Carte de Grâce (2027)"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Fiche"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête invalide",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErreurValidation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Erreur"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Fiche introuvable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "supprimerFiche",
+        "tags": [
+          "Fiches"
+        ],
+        "summary": "Supprimer une fiche",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "UUID de la fiche",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Supprimé, sans contenu"
+          },
+          "401": {
+            "description": "Session absente ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Fiche introuvable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "La fiche est encore liée à un QR code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fiches/modeles": {
+      "get": {
+        "operationId": "listerModelesFiche",
+        "tags": [
+          "Fiches"
+        ],
+        "summary": "Lister les modèles de fiche",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListeFichesModeles"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "creerModeleFiche",
+        "tags": [
+          "Fiches"
+        ],
+        "summary": "Créer un modèle de fiche",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nom": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "schema": {
+                    "$ref": "#/components/schemas/SchemaFiche"
+                  },
+                  "estPublic": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "nom",
+                  "schema"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "nom": "Carte de visite",
+                "schema": {
+                  "version": 1,
+                  "nature": "carte",
+                  "champs": [
+                    {
+                      "cle": "prenom",
+                      "libelle": "Prénom",
+                      "type": "texte",
+                      "obligatoire": true
+                    },
+                    {
+                      "cle": "nom",
+                      "libelle": "Nom",
+                      "type": "texte",
+                      "obligatoire": true
+                    },
+                    {
+                      "cle": "telephone",
+                      "libelle": "Téléphone",
+                      "type": "telephone"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Créé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FicheModele"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête invalide",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErreurValidation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Erreur"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fiches/modeles/{id}": {
+      "get": {
+        "operationId": "lireModeleFiche",
+        "tags": [
+          "Fiches"
+        ],
+        "summary": "Lire un modèle de fiche",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "UUID du modèle",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FicheModele"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Modèle de fiche introuvable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "modifierModeleFiche",
+        "tags": [
+          "Fiches"
+        ],
+        "summary": "Modifier un modèle de fiche",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "UUID du modèle",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nom": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "schema": {
+                    "$ref": "#/components/schemas/SchemaFiche"
+                  },
+                  "estPublic": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "nom": "Carte équipe"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FicheModele"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête invalide",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErreurValidation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Erreur"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Modèle de fiche introuvable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "supprimerModeleFiche",
+        "tags": [
+          "Fiches"
+        ],
+        "summary": "Supprimer un modèle de fiche",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "UUID du modèle",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Supprimé, sans contenu"
+          },
+          "401": {
+            "description": "Session absente ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Modèle de fiche introuvable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/templates/publics": {
+      "get": {
+        "operationId": "listerModelesQR",
+        "tags": [
+          "Modèles de QR"
+        ],
+        "summary": "Lister la galerie",
+        "description": "200 modèles au maximum.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListeModelesQR"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/templates/publics/{publicId}": {
+      "get": {
+        "operationId": "lireModeleQR",
+        "tags": [
+          "Modèles de QR"
+        ],
+        "summary": "Lire un modèle",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "publicId",
+            "in": "path",
+            "required": true,
+            "description": "Identifiant public du modèle",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModeleQR"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Modèle introuvable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api-keys": {
+      "get": {
+        "operationId": "listerClesApi",
+        "tags": [
+          "Clés API"
+        ],
+        "summary": "Lister vos clés",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListeClesApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "creerCleApi",
+        "tags": [
+          "Clés API"
+        ],
+        "summary": "Créer une clé",
+        "description": "La clé complète (`cle`) n'est renvoyée qu'ici. Sans `permissions`, la clé ne donne accès à rien.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nom": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "permissions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "qrcodes:read",
+                        "qrcodes:create",
+                        "qrcodes:update",
+                        "qrcodes:delete",
+                        "stats:read",
+                        "admin:campaigns",
+                        "admin:templates"
+                      ]
+                    }
+                  },
+                  "dateExpiration": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "nom"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "nom": "Mon site",
+                "permissions": [
+                  "qrcodes:read",
+                  "qrcodes:create"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Créé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleApiCreee"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête invalide",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErreurValidation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Erreur"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api-keys/{id}": {
+      "get": {
+        "operationId": "lireCleApi",
+        "tags": [
+          "Clés API"
+        ],
+        "summary": "Lire une clé",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "UUID de la clé",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleApi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Clé introuvable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "revoquerCleApi",
+        "tags": [
+          "Clés API"
+        ],
+        "summary": "Révoquer une clé",
+        "description": "Effet immédiat et définitif.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "UUID de la clé",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Succes"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Clé introuvable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me": {
+      "get": {
+        "operationId": "lireProfil",
+        "tags": [
+          "Compte"
+        ],
+        "summary": "Lire votre profil",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Utilisateur"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "modifierProfil",
+        "tags": [
+          "Compte"
+        ],
+        "summary": "Modifier votre profil",
+        "description": "Pour changer de mot de passe, envoyez `motDePasseActuel` et `nouveauMotDePasse` ensemble.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nom": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "consentementMarketing": {
+                    "type": "boolean"
+                  },
+                  "motDePasseActuel": {
+                    "type": "string"
+                  },
+                  "nouveauMotDePasse": {
+                    "type": "string",
+                    "minLength": 8
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "nom": "Grâce Exemple"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UtilisateurModifie"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête invalide",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErreurValidation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Erreur"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée, ou mot de passe actuel incorrect",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/sessions": {
+      "get": {
+        "operationId": "listerSessions",
+        "tags": [
+          "Compte"
+        ],
+        "summary": "Lister vos sessions",
+        "description": "Les 50 plus récentes.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionsActives"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "revoquerAutresSessions",
+        "tags": [
+          "Compte"
+        ],
+        "summary": "Fermer les autres sessions",
+        "description": "La session en cours reste ouverte.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Succes"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/sessions/{id}": {
+      "delete": {
+        "operationId": "revoquerSession",
+        "tags": [
+          "Compte"
+        ],
+        "summary": "Fermer une session",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Identifiant numérique de la session",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Succes"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Identifiant invalide",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Session introuvable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dashboard": {
+      "get": {
+        "operationId": "tableauDeBord",
+        "tags": [
+          "Compte"
+        ],
+        "summary": "Résumé du compte",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TableauDeBord"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/logs": {
+      "get": {
+        "operationId": "listerJournal",
+        "tags": [
+          "Compte"
+        ],
+        "summary": "Lire le journal d'un QR code",
+        "description": "50 entrées par défaut, 200 au maximum.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "idQRCode",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListeJournal"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête invalide",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErreurValidation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Erreur"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "QR code d'un autre compte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "ajouterJournal",
+        "tags": [
+          "Compte"
+        ],
+        "summary": "Ajouter une entrée au journal",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "idQRCode": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  },
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "modification_cible",
+                      "activation",
+                      "desactivation",
+                      "suppression"
+                    ]
+                  },
+                  "ancienneValeur": {
+                    "type": "object",
+                    "additionalProperties": {}
+                  },
+                  "nouvelleValeur": {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                },
+                "required": [
+                  "idQRCode",
+                  "action"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "idQRCode": 42,
+                "action": "modification_cible",
+                "nouvelleValeur": {
+                  "contenu": "https://example.com"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Créé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntreeJournal"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête invalide",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErreurValidation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Erreur"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "QR code d'un autre compte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "operationId": "inscription",
+        "tags": [
+          "Authentification"
+        ],
+        "summary": "Créer un compte",
+        "description": "Ouvre une session et envoie un e-mail de vérification.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "motDePasse": {
+                    "type": "string",
+                    "minLength": 8
+                  },
+                  "nom": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "consentementMarketing": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "email",
+                  "motDePasse",
+                  "nom",
+                  "consentementMarketing"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "email": "grace@example.com",
+                "motDePasse": "un-mot-de-passe-long",
+                "nom": "Grâce Exemple",
+                "consentementMarketing": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Créé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête invalide",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErreurValidation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Erreur"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Adresse e-mail déjà utilisée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "operationId": "connexion",
+        "tags": [
+          "Authentification"
+        ],
+        "summary": "Se connecter",
+        "description": "Renvoie `accessToken`, à envoyer dans `Authorization: Bearer`, et pose un cookie `refreshToken`.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "motDePasse": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "email",
+                  "motDePasse"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "email": "grace@example.com",
+                "motDePasse": "un-mot-de-passe-long"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête invalide",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErreurValidation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Erreur"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Identifiants incorrects",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "operationId": "renouvelerSession",
+        "tags": [
+          "Authentification"
+        ],
+        "summary": "Renouveler la session",
+        "description": "Utilise le cookie `refreshToken`, remplacé à chaque appel.",
+        "security": [
+          {
+            "cookieRefresh": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionRenouvelee"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "operationId": "deconnexion",
+        "tags": [
+          "Authentification"
+        ],
+        "summary": "Se déconnecter",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Succes"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session absente ou expirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/verify-email": {
+      "post": {
+        "operationId": "verifierEmail",
+        "tags": [
+          "Authentification"
+        ],
+        "summary": "Vérifier l'adresse e-mail",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "token"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "token": "jeton-recu-par-email"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corps invalide, ou jeton inconnu ou expiré",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErreurValidation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Erreur"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Compte introuvable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/forgot-password": {
+      "post": {
+        "operationId": "motDePasseOublie",
+        "tags": [
+          "Authentification"
+        ],
+        "summary": "Demander un nouveau mot de passe",
+        "description": "La réponse est la même que le compte existe ou non.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  }
+                },
+                "required": [
+                  "email"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "email": "grace@example.com"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccesMessage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Requête invalide",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErreurValidation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Erreur"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/reset-password": {
+      "post": {
+        "operationId": "reinitialiserMotDePasse",
+        "tags": [
+          "Authentification"
+        ],
+        "summary": "Définir un nouveau mot de passe",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "motDePasse": {
+                    "type": "string",
+                    "minLength": 8
+                  }
+                },
+                "required": [
+                  "token",
+                  "motDePasse"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "token": "jeton-recu-par-email",
+                "motDePasse": "un-mot-de-passe-long"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Succes"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Corps invalide, ou jeton inconnu ou expiré",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ErreurValidation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Erreur"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Trop de requêtes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erreur"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "cleApi": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "Clé créée depuis le tableau de bord. `Authorization: ApiKey <clé>` est aussi accepté."
+      },
+      "session": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "`accessToken` obtenu avec POST /auth/login."
+      },
+      "cookieRefresh": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "refreshToken"
+      }
+    },
+    "schemas": {
+      "RoutingConfig": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "enum": [
+              1
+            ]
+          },
+          "actif": {
+            "type": "boolean"
+          },
+          "fuseau": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "defaut": {
+            "type": "string"
+          },
+          "variantes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 4,
+                  "maxLength": 16
+                },
+                "libelle": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "typeSortie": {
+                  "type": "string",
+                  "enum": [
+                    "url"
+                  ]
+                },
+                "contenu": {
+                  "type": "string",
+                  "format": "uri",
+                  "maxLength": 2048
+                },
+                "poids": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "id",
+                "libelle",
+                "typeSortie",
+                "contenu"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 20
+          },
+          "regles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 4,
+                  "maxLength": 16
+                },
+                "priorite": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9999
+                },
+                "varianteId": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "minItems": 2,
+                      "maxItems": 5
+                    }
+                  ]
+                },
+                "conditions": {
+                  "type": "object",
+                  "properties": {
+                    "jours": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 7
+                      },
+                      "minItems": 1,
+                      "maxItems": 7
+                    },
+                    "heureMin": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                    },
+                    "heureMax": {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                    },
+                    "pays": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{2}$"
+                      },
+                      "minItems": 1,
+                      "maxItems": 50
+                    },
+                    "langues": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z]{2}$"
+                      },
+                      "minItems": 1,
+                      "maxItems": 10
+                    },
+                    "appareil": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "mobile",
+                          "tablet",
+                          "desktop"
+                        ]
+                      },
+                      "minItems": 1
+                    },
+                    "minScansTotal": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "maxScansTotal": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "minScansAppareil": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 1000000
+                    },
+                    "maxScansAppareil": {
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 1000000
+                    },
+                    "dates": {
+                      "type": "object",
+                      "properties": {
+                        "debut": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "fin": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      },
+                      "required": [
+                        "debut",
+                        "fin"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "villes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      "minItems": 1,
+                      "maxItems": 50
+                    },
+                    "abTest": {
+                      "type": "boolean"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "id",
+                "priorite",
+                "varianteId",
+                "conditions"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 50
+          }
+        },
+        "required": [
+          "version",
+          "actif",
+          "fuseau",
+          "defaut",
+          "variantes",
+          "regles"
+        ],
+        "additionalProperties": false
+      },
+      "SchemaFiche": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "enum": [
+              1
+            ]
+          },
+          "nature": {
+            "type": "string",
+            "enum": [
+              "document",
+              "carte"
+            ]
+          },
+          "champs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cle": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{0,31}$"
+                },
+                "libelle": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "texte",
+                    "texte_long",
+                    "email",
+                    "telephone",
+                    "url",
+                    "date",
+                    "nombre",
+                    "liste",
+                    "booleen",
+                    "section"
+                  ]
+                },
+                "obligatoire": {
+                  "type": "boolean"
+                },
+                "aide": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "placeholder": {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "valeur": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      "libelle": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      }
+                    },
+                    "required": [
+                      "valeur",
+                      "libelle"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "maxItems": 50
+                }
+              },
+              "required": [
+                "cle",
+                "libelle",
+                "type"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 30
+          }
+        },
+        "required": [
+          "version",
+          "champs"
+        ],
+        "additionalProperties": false
+      },
+      "QRCode": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Identifiant numérique, sous forme de texte"
+          },
+          "idUtilisateur": {
+            "type": "string"
+          },
+          "contenu": {
+            "type": "string",
+            "description": "Contenu encodé, ou destination actuelle d'un QR dynamique"
+          },
+          "typeContenu": {
+            "type": "string",
+            "enum": [
+              "url",
+              "texte",
+              "email",
+              "telephone",
+              "sms",
+              "wifi",
+              "vcard",
+              "geo",
+              "pdf"
+            ]
+          },
+          "estDynamique": {
+            "type": "boolean"
+          },
+          "aliasCourt": {
+            "type": "string",
+            "description": "QR dynamique uniquement : l'adresse imprimée est /q/{aliasCourt}"
+          },
+          "parametres": {
+            "type": "object",
+            "properties": {
+              "couleur": {
+                "type": "string"
+              },
+              "background": {
+                "type": "string"
+              },
+              "logoUrl": {
+                "type": "string"
+              },
+              "taille": {
+                "type": "integer"
+              },
+              "correction": {
+                "type": "string",
+                "enum": [
+                  "L",
+                  "M",
+                  "Q",
+                  "H"
+                ]
+              },
+              "cadre": {
+                "type": "boolean"
+              },
+              "formatImage": {
+                "type": "string",
+                "enum": [
+                  "png",
+                  "svg",
+                  "pdf"
+                ]
+              }
+            },
+            "additionalProperties": {}
+          },
+          "estActif": {
+            "type": "boolean"
+          },
+          "dateCreation": {
+            "type": "string",
+            "description": "Date ISO 8601"
+          },
+          "dateExpiration": {
+            "type": "string",
+            "description": "Date ISO 8601"
+          },
+          "nombreScansTotal": {
+            "type": "integer"
+          },
+          "urlImage": {
+            "type": "string",
+            "description": "URL signée et temporaire : ne la stockez pas, utilisez /download"
+          },
+          "idModele": {
+            "type": "string"
+          },
+          "idFiche": {
+            "type": "string",
+            "description": "UUID de la fiche liée"
+          }
+        },
+        "required": [
+          "id",
+          "idUtilisateur",
+          "contenu",
+          "typeContenu",
+          "estDynamique",
+          "parametres",
+          "estActif",
+          "dateCreation",
+          "nombreScansTotal"
+        ],
+        "additionalProperties": false
+      },
+      "Utilisateur": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "estVerifie": {
+            "type": "boolean"
+          },
+          "consentementMarketing": {
+            "type": "boolean"
+          },
+          "dateInscription": {
+            "type": "string",
+            "description": "Date ISO 8601"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "utilisateur",
+              "admin"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "nom",
+          "estVerifie",
+          "consentementMarketing",
+          "dateInscription",
+          "role"
+        ],
+        "additionalProperties": false
+      },
+      "CleApi": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "idUtilisateur": {
+            "type": "string"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "prefix": {
+            "type": "string",
+            "description": "Début de la clé, pour la reconnaître"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "dateCreation": {
+            "type": "string",
+            "description": "Date ISO 8601"
+          },
+          "dateExpiration": {
+            "type": "string",
+            "description": "Date ISO 8601"
+          },
+          "derniereUtilisation": {
+            "type": "string",
+            "description": "Date ISO 8601"
+          }
+        },
+        "required": [
+          "id",
+          "idUtilisateur",
+          "nom",
+          "prefix",
+          "permissions",
+          "dateCreation"
+        ],
+        "additionalProperties": false
+      },
+      "Fiche": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "idUtilisateur": {
+            "type": "string"
+          },
+          "idModele": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "titre": {
+            "type": "string"
+          },
+          "schema": {
+            "$ref": "#/components/schemas/SchemaFiche"
+          },
+          "valeurs": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 10000,
+                  "nullable": true
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            }
+          },
+          "version": {
+            "type": "integer",
+            "description": "Augmente à chaque modification"
+          },
+          "estActive": {
+            "type": "boolean"
+          },
+          "dateCreation": {
+            "type": "string",
+            "description": "Date ISO 8601"
+          },
+          "dateModification": {
+            "type": "string",
+            "nullable": true,
+            "description": "Date ISO 8601"
+          }
+        },
+        "required": [
+          "id",
+          "idUtilisateur",
+          "titre",
+          "schema",
+          "valeurs",
+          "version",
+          "estActive",
+          "dateCreation"
+        ],
+        "additionalProperties": false
+      },
+      "FicheModele": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "idUtilisateur": {
+            "type": "string"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "schema": {
+            "$ref": "#/components/schemas/SchemaFiche"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "estPublic": {
+            "type": "boolean"
+          },
+          "dateCreation": {
+            "type": "string",
+            "description": "Date ISO 8601"
+          },
+          "dateModification": {
+            "type": "string",
+            "nullable": true,
+            "description": "Date ISO 8601"
+          }
+        },
+        "required": [
+          "id",
+          "idUtilisateur",
+          "nom",
+          "schema",
+          "version",
+          "estPublic",
+          "dateCreation"
+        ],
+        "additionalProperties": false
+      },
+      "ModeleQR": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "typeContenu": {
+            "type": "string",
+            "enum": [
+              "url",
+              "texte",
+              "email",
+              "telephone",
+              "sms",
+              "wifi",
+              "vcard",
+              "geo",
+              "pdf"
+            ]
+          },
+          "parametresParDefaut": {
+            "type": "object",
+            "properties": {
+              "couleur": {
+                "type": "string"
+              },
+              "background": {
+                "type": "string"
+              },
+              "logoUrl": {
+                "type": "string"
+              },
+              "taille": {
+                "type": "integer"
+              },
+              "correction": {
+                "type": "string",
+                "enum": [
+                  "L",
+                  "M",
+                  "Q",
+                  "H"
+                ]
+              },
+              "cadre": {
+                "type": "boolean"
+              },
+              "formatImage": {
+                "type": "string",
+                "enum": [
+                  "png",
+                  "svg",
+                  "pdf"
+                ]
+              }
+            },
+            "additionalProperties": {}
+          },
+          "estPublic": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "dateCreation": {
+            "type": "string",
+            "description": "Date ISO 8601"
+          }
+        },
+        "required": [
+          "id",
+          "nom",
+          "typeContenu",
+          "parametresParDefaut",
+          "estPublic",
+          "dateCreation"
+        ],
+        "additionalProperties": false
+      },
+      "EntreeJournal": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "publicId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "idQRCode": {
+            "type": "integer"
+          },
+          "idUtilisateur": {
+            "type": "integer"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "modification_cible",
+              "activation",
+              "desactivation",
+              "suppression"
+            ]
+          },
+          "ancienneValeur": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "nouvelleValeur": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "date": {
+            "type": "string",
+            "description": "Date ISO 8601"
+          }
+        },
+        "required": [
+          "id",
+          "publicId",
+          "idQRCode",
+          "idUtilisateur",
+          "action",
+          "date"
+        ],
+        "additionalProperties": false
+      },
+      "Erreur": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "HTTP_<statut> ou INTERNAL_ERROR"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": false
+          },
+          "requestId": {
+            "type": "string",
+            "description": "À communiquer si vous signalez un problème"
+          }
+        },
+        "required": [
+          "error",
+          "requestId"
+        ],
+        "additionalProperties": false
+      },
+      "ErreurValidation": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "enum": [
+                  "ZodError"
+                ]
+              },
+              "issues": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "path": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "path"
+                  ],
+                  "additionalProperties": true
+                }
+              }
+            },
+            "required": [
+              "name",
+              "issues"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "success",
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      "Succes": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "additionalProperties": false
+      },
+      "SuccesMessage": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "success",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "PageQRCodes": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QRCode"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "hasNext": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data",
+          "total",
+          "page",
+          "limit",
+          "hasNext"
+        ],
+        "additionalProperties": false
+      },
+      "Statistiques": {
+        "type": "object",
+        "properties": {
+          "idQrCode": {
+            "type": "string"
+          },
+          "periode": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "totalScans": {
+            "type": "integer"
+          },
+          "scansUniques": {
+            "type": "integer"
+          },
+          "evolution": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string"
+                },
+                "scans": {
+                  "type": "integer"
+                },
+                "scansUniques": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "date",
+                "scans",
+                "scansUniques"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "pays": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Nombre de scans par pays"
+          },
+          "appareils": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Nombre de scans par famille d'appareil"
+          }
+        },
+        "required": [
+          "idQrCode",
+          "periode",
+          "totalScans",
+          "scansUniques",
+          "evolution",
+          "pays",
+          "appareils"
+        ],
+        "additionalProperties": false
+      },
+      "EtatRoutage": {
+        "type": "object",
+        "properties": {
+          "reglesRoutage": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoutingConfig"
+              }
+            ]
+          },
+          "fuseau": {
+            "type": "string"
+          },
+          "estDynamique": {
+            "type": "boolean"
+          },
+          "contenu": {
+            "type": "string"
+          },
+          "limites": {
+            "type": "object",
+            "properties": {
+              "plan": {
+                "type": "string",
+                "enum": [
+                  "gratuit",
+                  "pro"
+                ]
+              },
+              "proOnly": {
+                "type": "boolean"
+              },
+              "autorise": {
+                "type": "boolean"
+              },
+              "variantes": {
+                "type": "integer",
+                "nullable": true,
+                "description": "null = illimité"
+              },
+              "regles": {
+                "type": "integer",
+                "nullable": true,
+                "description": "null = illimité"
+              }
+            },
+            "required": [
+              "plan",
+              "proOnly",
+              "autorise",
+              "variantes",
+              "regles"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "reglesRoutage",
+          "fuseau",
+          "estDynamique",
+          "contenu",
+          "limites"
+        ],
+        "additionalProperties": false
+      },
+      "Simulation": {
+        "type": "object",
+        "properties": {
+          "varianteId": {
+            "type": "string"
+          },
+          "libelle": {
+            "type": "string"
+          },
+          "contenu": {
+            "type": "string",
+            "description": "Destination qui serait servie"
+          },
+          "regleId": {
+            "type": "string",
+            "nullable": true,
+            "description": "null si la variante par défaut est servie"
+          },
+          "raison": {
+            "type": "string"
+          },
+          "contexte": {
+            "type": "object",
+            "properties": {
+              "pays": {
+                "type": "string"
+              },
+              "ville": {
+                "type": "string"
+              },
+              "langue": {
+                "type": "string"
+              },
+              "appareil": {
+                "type": "string",
+                "enum": [
+                  "mobile",
+                  "tablet",
+                  "desktop"
+                ]
+              },
+              "date": {
+                "type": "string",
+                "description": "Date ISO 8601"
+              },
+              "scansTotal": {
+                "type": "integer"
+              },
+              "scansAppareil": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "scansTotal"
+            ],
+            "additionalProperties": false
+          },
+          "trace": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "regleId": {
+                  "type": "string"
+                },
+                "priorite": {
+                  "type": "integer"
+                },
+                "varianteId": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                },
+                "correspond": {
+                  "type": "boolean"
+                },
+                "motif": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "regleId",
+                "priorite",
+                "varianteId",
+                "correspond",
+                "motif"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "varianteId",
+          "libelle",
+          "contenu",
+          "regleId",
+          "raison",
+          "contexte",
+          "trace"
+        ],
+        "additionalProperties": false
+      },
+      "StatistiquesRoutage": {
+        "type": "object",
+        "properties": {
+          "periode": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "totalScans": {
+            "type": "integer"
+          },
+          "scansUniques": {
+            "type": "integer"
+          },
+          "variantes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "varianteId": {
+                  "type": "string",
+                  "nullable": true,
+                  "description": "null = scans enregistrés sans routage"
+                },
+                "libelle": {
+                  "type": "string"
+                },
+                "scans": {
+                  "type": "integer"
+                },
+                "scansUniques": {
+                  "type": "integer"
+                },
+                "part": {
+                  "type": "number",
+                  "description": "Part du total, de 0 à 1"
+                },
+                "langues": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer"
+                  }
+                },
+                "pays": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer"
+                  }
+                },
+                "supprimee": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "varianteId",
+                "libelle",
+                "scans",
+                "scansUniques",
+                "part",
+                "langues",
+                "pays",
+                "supprimee"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "alertes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "variante_morte"
+                  ]
+                },
+                "varianteId": {
+                  "type": "string"
+                },
+                "libelle": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "varianteId",
+                "libelle",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "periode",
+          "totalScans",
+          "scansUniques",
+          "variantes",
+          "alertes"
+        ],
+        "additionalProperties": false
+      },
+      "UtilisateurModifie": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "estVerifie": {
+            "type": "boolean"
+          },
+          "consentementMarketing": {
+            "type": "boolean"
+          },
+          "dateInscription": {
+            "type": "string",
+            "description": "Date ISO 8601"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "utilisateur",
+              "admin"
+            ]
+          },
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "nom",
+          "estVerifie",
+          "consentementMarketing",
+          "dateInscription",
+          "role",
+          "success"
+        ],
+        "additionalProperties": false
+      },
+      "Session": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "integer",
+            "description": "Expiration de accessToken, en secondes Unix"
+          },
+          "user": {
+            "$ref": "#/components/schemas/Utilisateur"
+          }
+        },
+        "required": [
+          "accessToken",
+          "expiresAt",
+          "user"
+        ],
+        "additionalProperties": false
+      },
+      "SessionRenouvelee": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "integer",
+            "description": "Expiration de accessToken, en secondes Unix"
+          }
+        },
+        "required": [
+          "accessToken",
+          "expiresAt"
+        ],
+        "additionalProperties": false
+      },
+      "SessionsActives": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "userAgent": {
+              "type": "string",
+              "nullable": true
+            },
+            "ip": {
+              "type": "string",
+              "nullable": true
+            },
+            "createdAt": {
+              "type": "string",
+              "nullable": true,
+              "description": "Date ISO 8601"
+            },
+            "lastUsedAt": {
+              "type": "string",
+              "nullable": true,
+              "description": "Date ISO 8601"
+            },
+            "expiresAt": {
+              "type": "string",
+              "nullable": true,
+              "description": "Date ISO 8601"
+            }
+          },
+          "required": [
+            "id",
+            "userAgent",
+            "ip",
+            "createdAt",
+            "lastUsedAt",
+            "expiresAt"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "CleApiCreee": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "idUtilisateur": {
+            "type": "string"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "prefix": {
+            "type": "string",
+            "description": "Début de la clé, pour la reconnaître"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "dateCreation": {
+            "type": "string",
+            "description": "Date ISO 8601"
+          },
+          "dateExpiration": {
+            "type": "string",
+            "description": "Date ISO 8601"
+          },
+          "derniereUtilisation": {
+            "type": "string",
+            "description": "Date ISO 8601"
+          },
+          "cle": {
+            "type": "string",
+            "description": "Clé complète, affichée une seule fois"
+          }
+        },
+        "required": [
+          "id",
+          "idUtilisateur",
+          "nom",
+          "prefix",
+          "permissions",
+          "dateCreation",
+          "cle"
+        ],
+        "additionalProperties": false
+      },
+      "ListeClesApi": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CleApi"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "ListeFichesModeles": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FicheModele"
+            }
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "data",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "PageFiches": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Fiche"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "hasNext": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "data",
+          "total",
+          "page",
+          "limit",
+          "hasNext"
+        ],
+        "additionalProperties": false
+      },
+      "FichePublique": {
+        "type": "object",
+        "properties": {
+          "publicId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "titre": {
+            "type": "string"
+          },
+          "schema": {
+            "$ref": "#/components/schemas/SchemaFiche"
+          },
+          "valeurs": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 10000,
+                  "nullable": true
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            }
+          },
+          "version": {
+            "type": "integer"
+          },
+          "dateModification": {
+            "type": "string",
+            "nullable": true,
+            "description": "Date ISO 8601"
+          }
+        },
+        "required": [
+          "publicId",
+          "titre",
+          "schema",
+          "valeurs",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "ListeModelesQR": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModeleQR"
+            }
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "data",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "ListeJournal": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntreeJournal"
+            }
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "data",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "TableauDeBord": {
+        "type": "object",
+        "properties": {
+          "totalQRCodes": {
+            "type": "integer"
+          },
+          "scans7j": {
+            "type": "integer"
+          },
+          "scansUniques7j": {
+            "type": "integer"
+          },
+          "totalScans": {
+            "type": "integer"
+          },
+          "topQRcodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "nom": {
+                  "type": "string"
+                },
+                "scansTotal": {
+                  "type": "integer"
+                },
+                "aliasCourt": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "estDynamique": {
+                  "type": "boolean"
+                },
+                "dateCreation": {
+                  "type": "string",
+                  "description": "Date ISO 8601"
+                }
+              },
+              "required": [
+                "id",
+                "nom",
+                "scansTotal",
+                "aliasCourt",
+                "estDynamique",
+                "dateCreation"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "recentQRCodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "nom": {
+                  "type": "string"
+                },
+                "typeContenu": {
+                  "type": "string",
+                  "enum": [
+                    "url",
+                    "texte",
+                    "email",
+                    "telephone",
+                    "sms",
+                    "wifi",
+                    "vcard",
+                    "geo",
+                    "pdf"
+                  ]
+                },
+                "dateCreation": {
+                  "type": "string",
+                  "description": "Date ISO 8601"
+                },
+                "estActif": {
+                  "type": "boolean"
+                },
+                "estDynamique": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "nom",
+                "typeContenu",
+                "dateCreation",
+                "estActif",
+                "estDynamique"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "totalQRCodes",
+          "scans7j",
+          "scansUniques7j",
+          "totalScans",
+          "topQRcodes",
+          "recentQRCodes"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

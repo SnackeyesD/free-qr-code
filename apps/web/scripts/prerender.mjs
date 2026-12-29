@@ -1,4 +1,4 @@
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { copyFile, readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
@@ -10,6 +10,7 @@ const ROUTES = [
   { path: '/', out: 'index.html' },
   { path: '/features', out: 'features.html' },
   { path: '/pricing', out: 'pricing.html' },
+  { path: '/docs/api', out: 'docs-api.html', contient: 'id="creerQRCode"' },
   { path: '/legal/privacy', out: 'legal-privacy.html' },
   { path: '/legal/terms', out: 'legal-terms.html' },
   { path: '/__introuvable__', out: '404.html' },
@@ -61,7 +62,10 @@ try {
   const { renderRoute } = await vite.ssrLoadModule('/src/prerender.tsx');
 
   for (const route of ROUTES) {
-    const { html: appMarkup, head } = renderRoute(route.path);
+    const { html: appMarkup, head } = await renderRoute(route.path);
+    if (route.contient && !appMarkup.includes(route.contient)) {
+      throw new Error(`Prérendu incomplet : ${route.path}`);
+    }
     if (!cleanBase.includes('<div id="root"></div>')) {
       throw new Error('Conteneur #root introuvable dans le template Vite');
     }
@@ -77,5 +81,8 @@ try {
 } finally {
   await vite.close();
 }
+
+// Contrat OpenAPI téléchargeable depuis le site.
+await copyFile(path.join(root, '../api/openapi.json'), path.join(dist, 'openapi.json'));
 
 console.log(`Prérendu : ${rendered} pages publiques + 404 + app.html`);

@@ -294,6 +294,13 @@ Détail : [`doc/contextflow-qr/09_GALERIE_MODELES_PUBLICS.md`](./doc/contextflow
 
 ---
 
+## Documentation de l'API
+
+- Guide et référence : [free-qr-code-saas.getcongo.com/docs/api](https://free-qr-code-saas.getcongo.com/docs/api)
+- Contrat OpenAPI 3.0 : [`apps/api/openapi.json`](./apps/api/openapi.json), aussi servi par l'API sur `/openapi.json`
+
+Le contrat est généré depuis les schémas Zod des routes. Après avoir ajouté ou modifié une route, complétez `apps/api/src/openapi/` puis lancez `pnpm openapi` dans `apps/api`. Les tests échouent si une route n'est pas décrite, si le contrat n'est pas à jour ou si une réponse ne correspond plus à son schéma.
+
 ## Comptage des scans
 
 Seuls les **QR dynamiques** sont comptés (redirection serveur via `/q/:alias`). Les statiques encodent le contenu en dur et ne touchent jamais l'API → **compteur non affiché** côté front (`Non suivi`).

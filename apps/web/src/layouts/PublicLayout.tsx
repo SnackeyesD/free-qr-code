@@ -46,6 +46,9 @@ export function PublicLayout({ children }: { children?: React.ReactNode }) {
             <Link to="/pricing" className={`${NAV_LINK} hidden sm:inline-flex`}>
               Tarifs
             </Link>
+            <Link to="/docs/api" className={`${NAV_LINK} hidden md:inline-flex`}>
+              API
+            </Link>
             {user ? (
               <Link to="/dashboard" className={NAV_CTA}>
                 Dashboard
@@ -72,6 +75,7 @@ export function PublicLayout({ children }: { children?: React.ReactNode }) {
           <nav aria-label="Liens de pied de page" className="flex flex-wrap items-center gap-x-6">
             <Link to="/features" className={FOOTER_LINK}>Fonctionnalités</Link>
             <Link to="/pricing" className={FOOTER_LINK}>Tarifs</Link>
+            <Link to="/docs/api" className={FOOTER_LINK}>API</Link>
             <Link to="/legal/privacy" className={FOOTER_LINK}>Confidentialité</Link>
             <Link to="/legal/terms" className={FOOTER_LINK}>Conditions</Link>
             <a

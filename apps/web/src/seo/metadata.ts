@@ -75,6 +75,11 @@ const PUBLIC_PAGES: Record<string, SeoMetadata> = {
     'Tarifs : gratuit pour le grand public, entretien | Free QR Code',
     'Free QR Code est gratuit pour le grand public, sans carte bancaire. Les entreprises bénéficient d’un entretien dédié pour leurs besoins.',
   ),
+  '/docs/api': publicPage(
+    '/docs/api',
+    'API QR code : documentation et exemples | Free QR Code',
+    'Créez et modifiez des QR codes dynamiques depuis votre code : démarrage en trois étapes, clés à permissions, exemples curl et fichier OpenAPI.',
+  ),
   '/legal/privacy': publicPage(
     '/legal/privacy',
     'Politique de confidentialité | Free QR Code',

@@ -21,6 +21,7 @@ import { logRoutes } from "./routes/logs.js";
 import { previewRoutes } from "./routes/preview.js";
 import type { AppEnv } from "./types/index.js";
 import r2Routes from "./routes/r2.js";
+import openapi from "../openapi.json";
 
 const app = new Hono<AppEnv>();
 
@@ -31,6 +32,12 @@ app.onError(errorHandler);
 
 app.get("/", (c) => c.json({ ok: true, service: "free-qr-api" }));
 app.get("/health", (c) => c.json({ status: "ok" }));
+// Contrat public, lisible depuis n'importe quel outil OpenAPI en ligne.
+app.get("/openapi.json", (c) => {
+  c.header("Access-Control-Allow-Origin", "*");
+  c.header("Cache-Control", "public, max-age=3600");
+  return c.json(openapi);
+});
 
 app.route("/auth", authRoutes);
 app.route("/qrcodes", qrCodeRoutes);

@@ -10,7 +10,7 @@ import type { QRCodeDoc } from '../types/index.js';
 
 export const statsRoutes = new Hono<AppEnv>();
 
-const statsQuerySchema = z.object({
+export const statsQuerySchema = z.object({
   from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
 });

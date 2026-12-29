@@ -17,14 +17,14 @@ const actionSchema = z.enum([
   'suppression',
 ]);
 
-const createLogSchema = z.object({
+export const createLogSchema = z.object({
   idQRCode: z.number().int().positive(),
   action: actionSchema,
   ancienneValeur: z.record(z.unknown()).optional(),
   nouvelleValeur: z.record(z.unknown()).optional(),
 });
 
-const listLogsQuerySchema = z.object({
+export const listLogsQuerySchema = z.object({
   idQRCode: z.string().regex(/^\d+$/).transform(Number),
   limit: z.string().regex(/^\d+$/).transform(Number).optional(),
   offset: z.string().regex(/^\d+$/).transform(Number).optional(),

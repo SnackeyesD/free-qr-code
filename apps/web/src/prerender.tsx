@@ -5,18 +5,30 @@ import { AuthProvider } from './contexts/AuthContext';
 import { getSeoForPath } from './seo/metadata';
 import { renderSeoHead } from './seo/renderHead';
 
+/** Pages chargées avec `lazy` : à résoudre avant le rendu synchrone. */
+const DIFFEREES: Record<string, () => Promise<unknown>> = {
+  '/docs/api': () => import('./pages/ApiDocsPage'),
+};
+
 /**
  * Rendu serveur utilisé uniquement au build pour générer le HTML statique des
  * pages publiques. Le navigateur hydrate ensuite la même arborescence.
  */
-export function renderRoute(path: string): { html: string; head: string } {
+export async function renderRoute(path: string): Promise<{ html: string; head: string }> {
   const seo = getSeoForPath(path);
-  const html = renderToString(
+  const page = (
     <MemoryRouter initialEntries={[path]}>
       <AuthProvider>
         <App />
       </AuthProvider>
-    </MemoryRouter>,
+    </MemoryRouter>
   );
+  if (DIFFEREES[path]) {
+    // Le premier rendu déclenche l'import de `lazy`, le second a le contenu.
+    renderToString(page);
+    await DIFFEREES[path]();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+  const html = renderToString(page);
   return { html, head: renderSeoHead(seo) };
 }

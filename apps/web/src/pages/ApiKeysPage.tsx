@@ -160,7 +160,10 @@ export default function ApiKeysPage() {
             Gérez vos clés d'accès pour l'API Free QR. Passez la clé dans le
             header <code className="font-data">X-API-Key</code> (ou
             <code className="font-data"> Authorization: ApiKey &lt;clé&gt;</code>).
-            Gardez vos clés secrètes.
+            Gardez vos clés secrètes.{' '}
+            <a href="/docs/api" className="font-semibold text-ink underline decoration-signal underline-offset-4">
+              Documentation de l’API
+            </a>
           </p>
         </div>
         <button

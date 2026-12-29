@@ -24,6 +24,9 @@ ErrorDocument 404 /404.html
   RewriteCond %{THE_REQUEST} \s/+pricing\.html[\s?] [NC]
   RewriteRule ^pricing\.html$ https://%{HTTP_HOST}/pricing [R=301,L]
 
+  RewriteCond %{THE_REQUEST} \s/+docs-api\.html[\s?] [NC]
+  RewriteRule ^docs-api\.html$ https://%{HTTP_HOST}/docs/api [R=301,L]
+
   RewriteCond %{THE_REQUEST} \s/+legal-privacy\.html[\s?] [NC]
   RewriteRule ^legal-privacy\.html$ https://%{HTTP_HOST}/legal/privacy [R=301,L]
 
@@ -31,12 +34,13 @@ ErrorDocument 404 /404.html
   RewriteRule ^legal-terms\.html$ https://%{HTTP_HOST}/legal/terms [R=301,L]
 
   # 3) Slash final interdit sur les routes publiques indexables.
-  RewriteRule ^(features|pricing|legal/privacy|legal/terms)/$ https://%{HTTP_HOST}/$1 [R=301,L]
+  RewriteRule ^(features|pricing|docs/api|legal/privacy|legal/terms)/$ https://%{HTTP_HOST}/$1 [R=301,L]
 
   # 4) Pages publiques prérendues.
   RewriteRule ^$ /index.html [L]
   RewriteRule ^features$ /features.html [L]
   RewriteRule ^pricing$ /pricing.html [L]
+  RewriteRule ^docs/api$ /docs-api.html [L]
   RewriteRule ^legal/privacy$ /legal-privacy.html [L]
   RewriteRule ^legal/terms$ /legal-terms.html [L]
 
@@ -61,7 +65,7 @@ ErrorDocument 404 /404.html
   <FilesMatch "\.(js|css|map|woff2)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
-  <FilesMatch "\.(html|xml|txt)$">
+  <FilesMatch "\.(html|xml|txt|json)$">
     Header set Cache-Control "no-cache, max-age=0, must-revalidate"
   </FilesMatch>
   <Files "app.html">
