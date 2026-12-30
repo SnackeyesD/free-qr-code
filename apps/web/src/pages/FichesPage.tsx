@@ -91,20 +91,20 @@ export default function FichesPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Mes fiches</h2>
-          <p className="mt-1 text-sm text-gray-600">
+          <h2 className="font-display text-3xl font-semibold text-ink tracking-[-0.02em]">Mes fiches</h2>
+          <p className="mt-1 text-sm text-ink-soft">
             Composez un document à champs libres, puis associez-lui un QR code dynamique.
           </p>
         </div>
         <Link
           to="/dashboard/fiches/new"
-          className="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
+          className="rounded-control bg-signal px-3 py-2 text-sm font-semibold text-white hover:bg-signal-deep"
         >
           + Nouvelle fiche
         </Link>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 rounded-lg bg-white p-4 shadow-sm">
+      <div className="flex flex-wrap items-center gap-3 rounded-card bg-card p-4 border border-line">
         <input
           type="text"
           value={search}
@@ -114,7 +114,7 @@ export default function FichesPage() {
           }}
           placeholder="Rechercher une fiche..."
           aria-label="Rechercher une fiche"
-          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:w-72"
+          className="w-full rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep sm:w-72"
         />
 
         <select
@@ -124,7 +124,7 @@ export default function FichesPage() {
             setPage(1);
           }}
           aria-label="Fiches par page"
-          className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+          className="rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
         >
           {[6, 12, 24, 48].map((n) => (
             <option key={n} value={n}>
@@ -136,42 +136,42 @@ export default function FichesPage() {
         <button
           type="button"
           onClick={() => void refetch()}
-          className="rounded-md bg-gray-100 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200"
+          className="rounded-control bg-paper-deep px-3 py-2 text-sm font-semibold text-ink hover:bg-line"
         >
           Rafraîchir
         </button>
       </div>
 
       {error && (
-        <div className="rounded-md bg-red-50 p-3 text-sm text-red-700" role="alert">
+        <div className="rounded-control bg-danger-soft p-3 text-sm text-danger" role="alert">
           {error}
         </div>
       )}
       {actionError && (
-        <div className="rounded-md bg-red-50 p-3 text-sm text-red-700" role="alert">
+        <div className="rounded-control bg-danger-soft p-3 text-sm text-danger" role="alert">
           {actionError}
         </div>
       )}
       {notice && (
-        <div className="rounded-md bg-green-50 p-3 text-sm text-green-700" role="status">
+        <div className="rounded-control bg-valid-soft p-3 text-sm text-valid" role="status">
           {notice}
         </div>
       )}
 
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
-          <p className="text-gray-600">Chargement…</p>
+          <p className="text-ink-soft">Chargement…</p>
         </div>
       ) : fiches.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-gray-300 bg-white p-10 text-center">
-          <h3 className="text-base font-semibold text-gray-900">Aucune fiche</h3>
-          <p className="mt-2 text-sm text-gray-600">
+        <div className="rounded-card border border-dashed border-line-strong bg-card p-10 text-center">
+          <h3 className="text-base font-semibold text-ink">Aucune fiche</h3>
+          <p className="mt-2 text-sm text-ink-soft">
             Une fiche peut contenir des coordonnées, une offre, des horaires ou tout autre
             document structuré.
           </p>
           <Link
             to="/dashboard/fiches/new"
-            className="mt-4 inline-flex rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
+            className="mt-4 inline-flex rounded-control bg-signal px-3 py-2 text-sm font-semibold text-white hover:bg-signal-deep"
           >
             Créer ma première fiche
           </Link>
@@ -181,13 +181,13 @@ export default function FichesPage() {
           {fiches.map((fiche) => (
             <li
               key={fiche.id}
-              className="flex flex-col rounded-lg border border-gray-200 bg-white p-5 shadow-sm"
+              className="flex flex-col rounded-card border border-line bg-card p-5"
             >
               <div className="flex items-start justify-between gap-3">
-                <h3 className="min-w-0 break-words text-base font-semibold text-gray-900">
+                <h3 className="min-w-0 break-words text-base font-semibold text-ink">
                   <Link
                     to={`/dashboard/fiches/${fiche.id}/edit`}
-                    className="hover:text-indigo-700"
+                    className="hover:text-ink"
                   >
                     {fiche.titre}
                   </Link>
@@ -195,15 +195,15 @@ export default function FichesPage() {
                 <span
                   className={`shrink-0 rounded-full px-2 py-1 text-xs font-semibold ${
                     fiche.estActive
-                      ? 'bg-green-100 text-green-800'
-                      : 'bg-gray-100 text-gray-700'
+                      ? 'bg-valid-soft text-valid'
+                      : 'bg-paper-deep text-ink'
                   }`}
                 >
                   {fiche.estActive ? 'Active' : 'Archivée'}
                 </span>
               </div>
 
-              <p className="mt-2 text-xs text-gray-500">
+              <p className="mt-2 text-xs text-ink-soft">
                 {nombreChamps(fiche.schema)} champ
                 {nombreChamps(fiche.schema) !== 1 ? 's' : ''} · révision {fiche.version} ·
                 modifiée le {formatDate(fiche.dateModification ?? fiche.dateCreation)}
@@ -214,7 +214,7 @@ export default function FichesPage() {
                   type="button"
                   onClick={() => void creerQr(fiche)}
                   disabled={!fiche.estActive || busyId === fiche.id}
-                  className="rounded-md bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-500 disabled:cursor-not-allowed disabled:bg-gray-300"
+                  className="rounded-control bg-signal px-3 py-2 text-xs font-semibold text-white hover:bg-signal-deep disabled:cursor-not-allowed disabled:bg-ink-mute"
                   title={
                     fiche.estActive
                       ? 'Créer un QR dynamique pour cette fiche'
@@ -225,7 +225,7 @@ export default function FichesPage() {
                 </button>
                 <Link
                   to={`/dashboard/fiches/${fiche.id}/edit`}
-                  className="rounded-md bg-gray-100 px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-200"
+                  className="rounded-control bg-paper-deep px-3 py-2 text-xs font-semibold text-ink hover:bg-line"
                 >
                   Modifier
                 </Link>
@@ -235,14 +235,14 @@ export default function FichesPage() {
                       href={`/d/${fiche.id}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="rounded-md bg-gray-100 px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-200"
+                      className="rounded-control bg-paper-deep px-3 py-2 text-xs font-semibold text-ink hover:bg-line"
                     >
                       Page publique
                     </a>
                     <button
                       type="button"
                       onClick={() => void copierLien(fiche)}
-                      className="rounded-md bg-gray-100 px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-200"
+                      className="rounded-control bg-paper-deep px-3 py-2 text-xs font-semibold text-ink hover:bg-line"
                     >
                       Copier le lien
                     </button>
@@ -252,7 +252,7 @@ export default function FichesPage() {
                   type="button"
                   onClick={() => void supprimer(fiche)}
                   disabled={busyId === fiche.id}
-                  className="rounded-md bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"
+                  className="rounded-control bg-danger-soft px-3 py-2 text-xs font-semibold text-danger hover:bg-danger/20 disabled:opacity-50"
                 >
                   Supprimer
                 </button>
@@ -268,25 +268,25 @@ export default function FichesPage() {
             type="button"
             disabled={page <= 1}
             onClick={() => setPage(page - 1)}
-            className="rounded-md bg-gray-100 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200 disabled:opacity-50"
+            className="rounded-control bg-paper-deep px-3 py-2 text-sm font-medium text-ink hover:bg-line disabled:opacity-50"
           >
             Précédent
           </button>
-          <span className="text-sm text-gray-600">
+          <span className="text-sm text-ink-soft">
             Page {page} / {totalPages}
           </span>
           <button
             type="button"
             disabled={page >= totalPages}
             onClick={() => setPage(page + 1)}
-            className="rounded-md bg-gray-100 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200 disabled:opacity-50"
+            className="rounded-control bg-paper-deep px-3 py-2 text-sm font-medium text-ink hover:bg-line disabled:opacity-50"
           >
             Suivant
           </button>
         </div>
       )}
 
-      <p className="text-xs text-gray-500">
+      <p className="text-xs text-ink-soft">
         {total} fiche{total !== 1 ? 's' : ''} au total
       </p>
     </div>

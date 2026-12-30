@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useLangue, type Textes } from '@/i18n/langue';
 import { QR_MATRIX_ROWS } from './qr-matrix';
 
 const SIZE = 320;
@@ -44,9 +45,23 @@ function buildScene() {
 
 const SCANS_START = 1247;
 const SCANS_TICKS = 5;
-const DESTINATIONS = ['menu-ete.pdf', 'menu-hiver.pdf'];
+const TEXTES: Textes<{ locale: string; label: string; destination: string; destinations: [string, string] }> = {
+  fr: {
+    locale: 'fr-FR',
+    label: 'Démonstration animée : un QR code se construit module par module, est scanné, puis sa destination change sans que le QR bouge',
+    destination: 'Destination : ',
+    destinations: ['menu-ete.pdf', 'menu-hiver.pdf'],
+  },
+  en: {
+    locale: 'en-US',
+    label: 'Animated demo: a QR code is built module by module, gets scanned, then its destination changes while the code stays the same',
+    destination: 'Destination: ',
+    destinations: ['summer-menu.pdf', 'winter-menu.pdf'],
+  },
+};
 
 export function QrLifeCycleScene() {
+  const t = TEXTES[useLangue().langue];
   const { finders, bands } = useMemo(buildScene, []);
   const [scans, setScans] = useState(SCANS_START);
   const [swapped, setSwapped] = useState(false);
@@ -69,21 +84,21 @@ export function QrLifeCycleScene() {
     <svg
       viewBox={`0 0 ${SIZE} ${SIZE}`}
       role="img"
-      aria-label="Démonstration animée : un QR code se construit module par module, est scanné, puis sa destination change sans que le QR bouge"
+      aria-label={t.label}
       className="absolute inset-0 h-full w-full"
     >
       <defs>
         <linearGradient id="beamGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#6366f1" stopOpacity="0" />
-          <stop offset="0.5" stopColor="#6366f1" stopOpacity="0.25" />
-          <stop offset="1" stopColor="#6366f1" stopOpacity="0" />
+          <stop offset="0" stopColor="#E8501F" stopOpacity="0" />
+          <stop offset="0.5" stopColor="#E8501F" stopOpacity="0.25" />
+          <stop offset="1" stopColor="#E8501F" stopOpacity="0" />
         </linearGradient>
       </defs>
 
       <rect width={SIZE} height={SIZE} fill="#ffffff" />
 
       {/* Phases 1-3 : assemblage (finders puis vague diagonale) + settle */}
-      <g fill="#111827" className="qr-settle">
+      <g fill="#161812" className="qr-settle">
         {finders.map((d, i) => (
           <path
             key={`f${i}`}
@@ -116,18 +131,18 @@ export function QrLifeCycleScene() {
 
       {/* Phase 5 : compteur de scans (apparition 4.4s, ticks JS) */}
       <g className="qr-pop" style={{ animationDelay: '4.4s' }}>
-        <rect x="186" y="12" rx="12" width="122" height="24" fill="#ecfdf5" stroke="#a7f3d0" />
-        <circle cx="198" cy="24" r="3" fill="#10b981" />
+        <rect x="186" y="12" rx="12" width="122" height="24" fill="#DCE9E1" stroke="#1F6B4F" />
+        <circle cx="198" cy="24" r="3" fill="#1F6B4F" />
         <text
           key={scans}
           x="206"
           y="28"
           fontSize="12"
-          fill="#047857"
+          fill="#1F6B4F"
           className="qr-pop"
           style={{ fontVariantNumeric: 'tabular-nums' }}
         >
-          {scans.toLocaleString('fr-FR')} scans
+          {scans.toLocaleString(t.locale)} scans
         </text>
       </g>
 
@@ -139,8 +154,8 @@ export function QrLifeCycleScene() {
         fontSize="12"
         className={`transition-opacity duration-500 ${swapped ? 'opacity-0' : 'opacity-100'}`}
       >
-        <tspan fill="#9ca3af">Destination : </tspan>
-        <tspan fill="#4b5563">{DESTINATIONS[0]}</tspan>
+        <tspan fill="#4F5147">{t.destination}</tspan>
+        <tspan fill="#161812">{t.destinations[0]}</tspan>
       </text>
       <text
         x={SIZE / 2}
@@ -149,8 +164,8 @@ export function QrLifeCycleScene() {
         fontSize="12"
         className={`transition-opacity duration-500 ${swapped ? 'opacity-100' : 'opacity-0'}`}
       >
-        <tspan fill="#9ca3af">Destination : </tspan>
-        <tspan fill="#4b5563">{DESTINATIONS[1]}</tspan>
+        <tspan fill="#4F5147">{t.destination}</tspan>
+        <tspan fill="#161812">{t.destinations[1]}</tspan>
       </text>
     </svg>
   );

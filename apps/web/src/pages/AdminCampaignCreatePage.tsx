@@ -25,11 +25,11 @@ export default function AdminCampaignCreatePage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold text-gray-900">Nouvelle campagne email</h2>
+        <h2 className="font-display text-3xl font-semibold text-ink tracking-[-0.02em]">Nouvelle campagne email</h2>
       </div>
 
       {error && (
-        <div className="rounded-md bg-red-50 p-3 text-sm text-red-700" role="alert">
+        <div className="rounded-control bg-danger-soft p-3 text-sm text-danger" role="alert">
           {error}
         </div>
       )}

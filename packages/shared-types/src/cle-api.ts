@@ -40,5 +40,9 @@ export type PermissionCleApi =
   | 'qrcodes:update'
   | 'qrcodes:delete'
   | 'stats:read'
+  | 'fiches:read'
+  | 'fiches:create'
+  | 'fiches:update'
+  | 'fiches:delete'
   | 'admin:campaigns'
   | 'admin:templates';

@@ -17,10 +17,10 @@ const statusLabels: Record<StatutCampagneEmail, string> = {
 };
 
 const statusClasses: Record<StatutCampagneEmail, string> = {
-  brouillon: 'bg-gray-100 text-gray-800',
-  programmee: 'bg-indigo-100 text-indigo-800',
-  envoyee: 'bg-green-100 text-green-800',
-  annulee: 'bg-red-100 text-red-800',
+  brouillon: 'bg-paper-deep text-ink',
+  programmee: 'bg-ink text-signature',
+  envoyee: 'bg-valid-soft text-valid',
+  annulee: 'bg-danger-soft text-danger',
 };
 
 const cibleLabels: Record<string, string> = {
@@ -34,8 +34,8 @@ const cibleLabels: Record<string, string> = {
 export function CampaignList({ campaigns, onDelete, onSend, onCancel, onDuplicate }: CampaignListProps) {
   if (campaigns.length === 0) {
     return (
-      <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50 p-8 text-center">
-        <p className="text-gray-600">Aucune campagne pour le moment.</p>
+      <div className="rounded-card border border-dashed border-line-strong bg-paper p-8 text-center">
+        <p className="text-ink-soft">Aucune campagne pour le moment.</p>
       </div>
     );
   }
@@ -71,26 +71,26 @@ function CampaignCard({ campaign, onDelete, onSend, onCancel, onDuplicate }: Cam
   }, [campaign]);
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm transition hover:shadow-md">
+    <div className="rounded-card border border-line bg-card p-4 transition">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-base font-semibold text-gray-900">{campaign.nom}</h3>
-          <p className="text-sm text-gray-600">Sujet : {campaign.sujet}</p>
+          <h3 className="truncate text-base font-semibold text-ink">{campaign.nom}</h3>
+          <p className="text-sm text-ink-soft">Sujet : {campaign.sujet}</p>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
             <span className={`inline-flex rounded-full px-2 py-0.5 font-medium ${statusClasses[campaign.statut]}`}>
               {statusLabels[campaign.statut]}
             </span>
-            <span className="text-gray-500">
+            <span className="text-ink-soft">
               Cible : {cibleLabels[campaign.cible] ?? campaign.cible}
             </span>
             {campaign.dateEnvoi && (
-              <span className="text-gray-500">
+              <span className="text-ink-soft">
                 Envoi : {new Date(campaign.dateEnvoi).toLocaleString('fr-FR')}
               </span>
             )}
           </div>
           {ouvertureRate && (
-            <div className="mt-2 flex gap-4 text-xs text-gray-600">
+            <div className="mt-2 flex gap-4 text-xs text-ink-soft">
               <span>Ouvertures : {ouvertureRate.ouvertures}</span>
               <span>Clics : {ouvertureRate.clics}</span>
             </div>
@@ -102,7 +102,7 @@ function CampaignCard({ campaign, onDelete, onSend, onCancel, onDuplicate }: Cam
             <button
               type="button"
               onClick={() => onSend(campaign.id)}
-              className="rounded-md bg-indigo-50 px-2 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-100"
+              className="rounded-control bg-paper-deep px-2 py-1 text-xs font-medium text-signal-deep hover:bg-line"
             >
               {campaign.statut === 'programmee' ? 'Envoyer maintenant' : 'Envoyer'}
             </button>
@@ -111,7 +111,7 @@ function CampaignCard({ campaign, onDelete, onSend, onCancel, onDuplicate }: Cam
             <button
               type="button"
               onClick={() => onCancel(campaign.id)}
-              className="rounded-md bg-yellow-50 px-2 py-1 text-xs font-medium text-yellow-700 hover:bg-yellow-100"
+              className="rounded-control bg-warn-soft px-2 py-1 text-xs font-medium text-warn hover:bg-warn/20"
             >
               Annuler
             </button>
@@ -120,14 +120,14 @@ function CampaignCard({ campaign, onDelete, onSend, onCancel, onDuplicate }: Cam
             <button
               type="button"
               onClick={() => onDuplicate(campaign)}
-              className="rounded-md bg-gray-100 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-200"
+              className="rounded-control bg-paper-deep px-2 py-1 text-xs font-medium text-ink hover:bg-line"
             >
               Dupliquer
             </button>
           )}
           <a
             href={`/admin/campaigns/${campaign.id}`}
-            className="rounded-md bg-gray-100 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-200"
+            className="rounded-control bg-paper-deep px-2 py-1 text-xs font-medium text-ink hover:bg-line"
           >
             Détails
           </a>
@@ -135,7 +135,7 @@ function CampaignCard({ campaign, onDelete, onSend, onCancel, onDuplicate }: Cam
             <button
               type="button"
               onClick={() => onDelete(campaign.id)}
-              className="rounded-md px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
+              className="rounded-control px-2 py-1 text-xs font-medium text-danger hover:bg-danger-soft"
             >
               Supprimer
             </button>

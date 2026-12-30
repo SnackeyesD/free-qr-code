@@ -24,21 +24,47 @@ ErrorDocument 404 /404.html
   RewriteCond %{THE_REQUEST} \s/+pricing\.html[\s?] [NC]
   RewriteRule ^pricing\.html$ https://%{HTTP_HOST}/pricing [R=301,L]
 
+  RewriteCond %{THE_REQUEST} \s/+docs-api\.html[\s?] [NC]
+  RewriteRule ^docs-api\.html$ https://%{HTTP_HOST}/docs/api [R=301,L]
+
   RewriteCond %{THE_REQUEST} \s/+legal-privacy\.html[\s?] [NC]
   RewriteRule ^legal-privacy\.html$ https://%{HTTP_HOST}/legal/privacy [R=301,L]
 
   RewriteCond %{THE_REQUEST} \s/+legal-terms\.html[\s?] [NC]
   RewriteRule ^legal-terms\.html$ https://%{HTTP_HOST}/legal/terms [R=301,L]
 
+  RewriteCond %{THE_REQUEST} \s/+en\.html[\s?] [NC]
+  RewriteRule ^en\.html$ https://%{HTTP_HOST}/en [R=301,L]
+
+  RewriteCond %{THE_REQUEST} \s/+en-features\.html[\s?] [NC]
+  RewriteRule ^en-features\.html$ https://%{HTTP_HOST}/en/features [R=301,L]
+
+  RewriteCond %{THE_REQUEST} \s/+en-pricing\.html[\s?] [NC]
+  RewriteRule ^en-pricing\.html$ https://%{HTTP_HOST}/en/pricing [R=301,L]
+
+  RewriteCond %{THE_REQUEST} \s/+en-docs-api\.html[\s?] [NC]
+  RewriteRule ^en-docs-api\.html$ https://%{HTTP_HOST}/en/docs/api [R=301,L]
+
+  RewriteCond %{THE_REQUEST} \s/+en-legal-privacy\.html[\s?] [NC]
+  RewriteRule ^en-legal-privacy\.html$ https://%{HTTP_HOST}/en/legal/privacy [R=301,L]
+
+  RewriteCond %{THE_REQUEST} \s/+en-legal-terms\.html[\s?] [NC]
+  RewriteRule ^en-legal-terms\.html$ https://%{HTTP_HOST}/en/legal/terms [R=301,L]
+
   # 3) Slash final interdit sur les routes publiques indexables.
-  RewriteRule ^(features|pricing|legal/privacy|legal/terms)/$ https://%{HTTP_HOST}/$1 [R=301,L]
+  RewriteRule ^(en|(?:en/)?(?:features|pricing|docs/api|legal/privacy|legal/terms))/$ https://%{HTTP_HOST}/$1 [R=301,L]
 
   # 4) Pages publiques prérendues.
   RewriteRule ^$ /index.html [L]
   RewriteRule ^features$ /features.html [L]
   RewriteRule ^pricing$ /pricing.html [L]
+  RewriteRule ^docs/api$ /docs-api.html [L]
   RewriteRule ^legal/privacy$ /legal-privacy.html [L]
   RewriteRule ^legal/terms$ /legal-terms.html [L]
+  RewriteRule ^en$ /en.html [L]
+  RewriteRule ^en/(features|pricing)$ /en-$1.html [L]
+  RewriteRule ^en/docs/api$ /en-docs-api.html [L]
+  RewriteRule ^en/legal/(privacy|terms)$ /en-legal-$1.html [L]
 
   # 5) Application SPA privée / dynamique : shell sans contenu indexable.
   RewriteRule ^(dashboard|admin)(/.*)?$ /app.html [L]
@@ -58,10 +84,10 @@ ErrorDocument 404 /404.html
 </IfModule>
 
 <IfModule mod_headers.c>
-  <FilesMatch "\.(js|css|map)$">
+  <FilesMatch "\.(js|css|map|woff2)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
-  <FilesMatch "\.(html|xml|txt)$">
+  <FilesMatch "\.(html|xml|txt|json)$">
     Header set Cache-Control "no-cache, max-age=0, must-revalidate"
   </FilesMatch>
   <Files "app.html">

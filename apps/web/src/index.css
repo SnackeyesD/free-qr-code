@@ -2,9 +2,187 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Polices auto-hébergées, sous-ensemble latin : aucune requête tierce. */
+@font-face {
+  font-family: 'Fraunces';
+  src: url('./assets/fonts/fraunces-var.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('./assets/fonts/plex-sans-var.woff2') format('woff2');
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('./assets/fonts/plex-mono-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('./assets/fonts/plex-mono-600.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('./assets/fonts/instrument-serif-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
 @layer base {
   body {
-    @apply bg-gray-50 text-gray-900 antialiased;
+    @apply bg-paper text-ink antialiased;
+  }
+}
+
+@layer components {
+  /* Racine des écrans migrés vers « Encre & Signal ». */
+  .theme-encre {
+    @apply bg-paper font-text text-ink;
+    --logo-hole: #F4EFE4;
+    --logo-accent: #E8501F;
+    accent-color: #C93812;
+  }
+  .theme-encre :where(input:not([type='checkbox'], [type='radio'], [type='color'], [type='range']), select, textarea) {
+    @apply min-h-[44px] bg-white;
+  }
+  .theme-encre ::placeholder {
+    @apply text-ink-mute;
+  }
+  .theme-encre [aria-invalid='true'] {
+    @apply border-danger;
+  }
+  .theme-encre :focus-visible {
+    outline: 2px solid #E8501F;
+    outline-offset: 3px;
+  }
+  .theme-encre ::selection {
+    @apply bg-signature text-ink;
+  }
+
+  .btn {
+    @apply inline-flex min-h-[46px] items-center justify-center gap-2 whitespace-nowrap rounded-control px-5 text-[15px] font-semibold leading-none;
+  }
+  .btn:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+  .btn-primary {
+    --btn-shadow: #161812;
+    @apply bg-signal text-white;
+    box-shadow: 4px 4px 0 var(--btn-shadow);
+    transition: transform 0.16s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.16s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.16s;
+  }
+  .btn-primary:hover {
+    @apply bg-signal-deep;
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--btn-shadow);
+  }
+  .btn-primary:active {
+    transform: translate(1px, 1px);
+    box-shadow: 2px 2px 0 var(--btn-shadow);
+  }
+  .on-ink .btn-primary {
+    --btn-shadow: #D4FF3A;
+  }
+
+  .text-link {
+    @apply inline-flex min-h-[44px] items-center gap-2 text-[15px] font-semibold underline decoration-signal decoration-[1.5px] underline-offset-[6px] transition-colors hover:text-signal-deep;
+  }
+  .on-ink .text-link {
+    @apply text-paper decoration-signature hover:text-signature;
+  }
+
+  .eyebrow {
+    @apply font-data text-xs font-semibold uppercase tracking-[0.1em] text-signal-deep;
+  }
+  .on-ink .eyebrow {
+    @apply text-signature;
+  }
+
+  .tag {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-tag border border-line-strong bg-card px-2 py-1 font-data text-xs font-medium text-ink;
+  }
+
+  .panel {
+    @apply rounded-card border border-line bg-card;
+  }
+  .on-ink {
+    --logo-hole: #161812;
+    @apply bg-ink text-paper;
+  }
+
+  /* Mot-signature : un seul par titre, jamais dans un bouton ni un libellé. */
+  .sig {
+    @apply font-signature font-normal italic;
+    font-size: 1.12em;
+    line-height: 0.8;
+    letter-spacing: -0.012em;
+  }
+  .on-ink .sig {
+    @apply text-signature;
+  }
+  /* Surligneur lime sous un texte encre, sans mordre sur la ligne suivante. */
+  .sig-mark {
+    background: linear-gradient(#D4FF3A, #D4FF3A) 0 78% / 100% 34% no-repeat;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* Repères de coupe de l'épreuve, dans deux coins opposés. */
+  .proof {
+    position: relative;
+  }
+  .proof::before,
+  .proof::after {
+    content: '';
+    @apply pointer-events-none absolute h-4 w-4 border-ink;
+  }
+  .proof::before {
+    @apply -left-3 -top-3 border-l border-t;
+  }
+  .proof::after {
+    @apply -bottom-3 -right-3 border-b border-r;
+  }
+
+  /* Ondes de transmission : couleur héritée, dessin en masque. */
+  .waves {
+    @apply pointer-events-none absolute inset-0;
+    background: currentColor;
+    -webkit-mask: url('./assets/waves.svg') 100% 0 / max(100%, 1200px) 100% no-repeat;
+    mask: url('./assets/waves.svg') 100% 0 / max(100%, 1200px) 100% no-repeat;
+  }
+  /* Ondes estompées côté texte, pour ne pas gêner la lecture. */
+  .waves-fade {
+    -webkit-mask-image: url('./assets/waves.svg'), linear-gradient(100deg, rgb(0 0 0 / 0.25) 40%, #000 75%);
+    mask-image: url('./assets/waves.svg'), linear-gradient(100deg, rgb(0 0 0 / 0.25) 40%, #000 75%);
+    -webkit-mask-size: max(100%, 1200px) 100%, 100% 100%;
+    mask-size: max(100%, 1200px) 100%, 100% 100%;
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+}
+
+/* Sous 16px, iOS zoome sur le champ à la saisie. */
+@media (max-width: 639px) {
+  .theme-encre input,
+  .theme-encre select,
+  .theme-encre textarea {
+    font-size: 16px;
+  }
+}
+@media (pointer: coarse) {
+  .theme-encre button.rounded-control {
+    min-height: 44px;
   }
 }
 
@@ -47,48 +225,5 @@
   }
   .qr-settle {
     animation: qr-settle 0.4s ease-out 2s both;
-  }
-}
-
-/* ---------- Background hero : grille de modules QR + vague lumineuse ---------- */
-/* Le data-URI doit rester STRICTEMENT identique entre background-image et
-   mask-image : la vague doit allumer les carrés de la grille, pas un réseau
-   décalé. */
-.qr-grid-bg {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Crect x='1' y='1' width='2.5' height='2.5' fill='%23e5e7eb'/%3E%3C/svg%3E");
-}
-
-.qr-grid-wave {
-  display: none;
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Crect x='1' y='1' width='2.5' height='2.5' fill='%23e5e7eb'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Crect x='1' y='1' width='2.5' height='2.5' fill='%23e5e7eb'/%3E%3C/svg%3E");
-}
-
-/* Sans mask-image, le bandeau serait une tache indigo : on cache la couche. */
-@supports ((-webkit-mask-image: url("")) or (mask-image: url(""))) {
-  .qr-grid-wave {
-    display: block;
-  }
-}
-
-.qr-grid-wave-band {
-  position: absolute;
-  top: -20%;
-  bottom: -20%;
-  left: 0;
-  width: 55%;
-  transform: rotate(-4deg);
-  background: linear-gradient(105deg, transparent 35%, rgba(79, 70, 229, 0.05) 50%, transparent 65%);
-}
-
-/* le rotate est dans le keyframe : un transform statique serait écrasé */
-@keyframes qr-grid-sweep {
-  from { transform: rotate(-4deg) translateX(-110%); }
-  to { transform: rotate(-4deg) translateX(360%); }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .qr-grid-wave-band {
-    animation: qr-grid-sweep 25s linear infinite;
   }
 }

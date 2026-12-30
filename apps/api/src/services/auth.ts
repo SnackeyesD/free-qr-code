@@ -117,19 +117,35 @@ export async function verifyRefreshToken(env: AppEnv['Bindings'], token: string)
   }
 }
 
+/**
+ * Le front et l'API sont sur deux sites differents : en `Lax`, le navigateur
+ * n'envoie jamais le refresh token et la session tombe avec l'access token.
+ * `Partitioned` limite le cookie aux requetes faites depuis notre front.
+ * Le cookie `accessToken` reste en `Lax` : il autorise des mutations.
+ */
+function refreshCookieAttributes(isSecure: boolean): string {
+  return isSecure ? 'Secure; SameSite=None; Partitioned' : 'SameSite=Lax';
+}
+
+/** Le cookie doit revenir sur l'adresse de renouvellement utilisée par le client. */
+function prefixeVersion(c: AppContext): string {
+  return c.req.path.startsWith('/v1/') ? '/v1' : '';
+}
+
 export function setAuthCookies(c: AppContext, pair: TokenPair) {
   const isSecure = !c.env.API_BASE_URL?.startsWith('http://localhost');
-  const sameSite = isSecure ? 'Lax' : 'Lax';
   const secureFlag = isSecure ? 'Secure;' : '';
-  c.header('Set-Cookie', `accessToken=${pair.accessToken}; HttpOnly; ${secureFlag} SameSite=${sameSite}; Path=/; Max-Age=${pair.accessExpiresAt - Math.floor(Date.now() / 1000)}`, { append: true });
-  c.header('Set-Cookie', `refreshToken=${pair.refreshToken}; HttpOnly; ${secureFlag} SameSite=${sameSite}; Path=/auth/refresh; Max-Age=${pair.refreshExpiresAt - Math.floor(Date.now() / 1000)}`, { append: true });
+  c.header('Set-Cookie', `accessToken=${pair.accessToken}; HttpOnly; ${secureFlag} SameSite=Lax; Path=/; Max-Age=${pair.accessExpiresAt - Math.floor(Date.now() / 1000)}`, { append: true });
+  c.header('Set-Cookie', `refreshToken=${pair.refreshToken}; HttpOnly; ${refreshCookieAttributes(isSecure)}; Path=${prefixeVersion(c)}/auth/refresh; Max-Age=${pair.refreshExpiresAt - Math.floor(Date.now() / 1000)}`, { append: true });
 }
 
 export function clearAuthCookies(c: AppContext) {
   const isSecure = !c.env.API_BASE_URL?.startsWith('http://localhost');
   const secureFlag = isSecure ? 'Secure;' : '';
   c.header('Set-Cookie', `accessToken=; HttpOnly; ${secureFlag} SameSite=Lax; Path=/; Max-Age=0`, { append: true });
-  c.header('Set-Cookie', `refreshToken=; HttpOnly; ${secureFlag} SameSite=Lax; Path=/auth/refresh; Max-Age=0`, { append: true });
+  for (const prefixe of ['', '/v1']) {
+    c.header('Set-Cookie', `refreshToken=; HttpOnly; ${refreshCookieAttributes(isSecure)}; Path=${prefixe}/auth/refresh; Max-Age=0`, { append: true });
+  }
 }
 
 export async function authMiddleware(c: AppContext, next: () => Promise<void>) {

@@ -15,33 +15,33 @@ export default function QRCreatePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-gray-900">Créer un QR code</h2>
-        <p className="mt-1 text-sm text-gray-600">
+        <h2 className="font-display text-3xl font-semibold text-ink tracking-[-0.02em]">Créer un QR code</h2>
+        <p className="mt-1 text-sm text-ink-soft">
           Choisissez le type de contenu, personnalisez le design et prévisualisez avant de créer.
         </p>
       </div>
 
       {modeleId && isLoading ? (
-        <div className="flex items-center justify-center rounded-lg bg-white py-12 shadow-sm" role="status">
-          <p className="text-gray-600">Chargement du modèle…</p>
+        <div className="flex items-center justify-center rounded-card bg-card py-12 border border-line" role="status">
+          <p className="text-ink-soft">Chargement du modèle…</p>
         </div>
       ) : (
         <>
           {template && (
-            <div className="flex flex-wrap items-start justify-between gap-3 rounded-md border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-900">
+            <div className="flex flex-wrap items-start justify-between gap-3 rounded-control border border-ink bg-paper-deep p-3 text-sm text-ink">
               <div>
                 <p>
                   Modèle <strong>{template.nom}</strong> appliqué : type{' '}
                   <strong>{typeLabel}</strong> et design préremplis.
                 </p>
-                <p className="mt-1 text-indigo-800">
+                <p className="mt-1 text-ink">
                   Le contenu reste à saisir. Vous pouvez modifier le design et le
                   type avant de créer.
                 </p>
               </div>
               <Link
                 to="/dashboard/qr/new"
-                className="shrink-0 rounded-md bg-white px-2.5 py-1.5 text-xs font-semibold text-indigo-700 shadow-sm hover:bg-indigo-100"
+                className="shrink-0 rounded-control bg-card px-2.5 py-1.5 text-xs font-semibold text-signal-deep hover:bg-line"
               >
                 Retirer le modèle
               </Link>
@@ -49,7 +49,7 @@ export default function QRCreatePage() {
           )}
 
           {modeleId && !isLoading && error && (
-            <div className="rounded-md bg-amber-50 p-3 text-sm text-amber-800" role="alert">
+            <div className="rounded-control bg-warn-soft p-3 text-sm text-warn" role="alert">
               Ce modèle public est introuvable ou n&apos;est plus disponible. Le
               formulaire reste utilisable avec les valeurs par défaut.
             </div>

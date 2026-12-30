@@ -4,6 +4,8 @@ import type { QRCode, TypeContenuQR } from '@free-qr/shared-types';
 export interface RecentQRCode {
   id: number;
   nom: string;
+  contenu: string;
+  aliasCourt: string | null;
   typeContenu: string;
   dateCreation: string;
   estActif: boolean;
@@ -13,6 +15,7 @@ export interface RecentQRCode {
 export interface TopQRCode {
   id: number;
   nom: string;
+  contenu: string;
   scansTotal: number;
   aliasCourt: string | null;
   estDynamique: boolean;
@@ -53,10 +56,11 @@ export function toQRCodeListItem(qr: RecentQRCode | TopQRCode): QRCode {
   return {
     id: String(qr.id),
     idUtilisateur: '',
-    contenu: qr.nom,
+    nom: qr.nom,
+    contenu: qr.contenu,
     typeContenu: isRecent ? ((qr as RecentQRCode).typeContenu as TypeContenuQR) : 'url',
     estDynamique: qr.estDynamique,
-    aliasCourt: 'aliasCourt' in qr ? ((qr as TopQRCode).aliasCourt ?? undefined) : undefined,
+    aliasCourt: qr.aliasCourt ?? undefined,
     parametres: {},
     estActif: isRecent ? (qr as RecentQRCode).estActif : true,
     dateCreation: qr.dateCreation,

@@ -3,6 +3,7 @@ import { zValidator } from "@hono/zod-validator";
 import { rateLimitMiddleware } from "../middlewares/rate-limit.js";
 import { requirePermission } from "../middlewares/api-key-auth.js";
 import {
+  createLot,
   createQRCode,
   listQRCodes,
   getQRCodeById,
@@ -11,6 +12,7 @@ import {
 } from "../services/qrcode.js";
 import { generateQRCodeImage } from "../lib/qr-generator.js";
 import {
+  createLotSchema,
   createQRCodeSchema,
   updateQRCodeSchema,
   listQRCodesSchema,
@@ -45,6 +47,11 @@ qrCodeRoutes.post("/", canCreate, zValidator("json", createQRCodeSchema), async 
   const input = c.req.valid("json");
   const qr = await createQRCode(c.env, userId, input);
   return c.json(qr, 201);
+});
+
+qrCodeRoutes.post("/lot", canCreate, zValidator("json", createLotSchema), async (c) => {
+  const userId = c.get("userId") as string;
+  return c.json(await createLot(c.env, userId, c.req.valid("json")), 201);
 });
 
 qrCodeRoutes.get("/:id", canRead, async (c) => {

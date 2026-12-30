@@ -1,3 +1,5 @@
+# Contrat de conception, conservé pour l'historique et non maintenu.
+# Contrat réel, vérifié par les tests : apps/api/openapi.json
 openapi: 3.0.3
 info:
   title: Free QR Code SaaS API

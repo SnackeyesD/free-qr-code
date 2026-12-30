@@ -24,8 +24,8 @@ const typeLabels: Record<TypeContenuQR, string> = {
 export function TemplateList({ templates, onDelete }: TemplateListProps) {
   if (templates.length === 0) {
     return (
-      <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50 p-8 text-center">
-        <p className="text-gray-600">Aucun modèle pour le moment.</p>
+      <div className="rounded-card border border-dashed border-line-strong bg-paper p-8 text-center">
+        <p className="text-ink-soft">Aucun modèle pour le moment.</p>
       </div>
     );
   }
@@ -50,36 +50,36 @@ function TemplateCard({ template, onDelete }: TemplateCardProps) {
   }, [template]);
 
   return (
-    <div className="flex flex-col rounded-lg border border-gray-200 bg-white p-4 shadow-sm transition hover:shadow-md">
+    <div className="flex flex-col rounded-card border border-line bg-card p-4 transition">
       <div className="mb-3 flex items-center justify-center">
         {previewUrl ? (
           <img
           src={previewUrl}
           alt={`Aperçu de ${template.nom}`}
-          className="h-24 w-24 rounded-md border border-gray-100 bg-white object-contain p-1"
+          className="h-24 w-24 rounded-control border border-line bg-white object-contain p-1"
         />
         ) : (
-         <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-md bg-gray-100 text-xs text-gray-400">
+         <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-control bg-paper-deep text-xs text-ink-soft">
            QR
          </div>
        ) }
       </div>
       <div className="flex-1">
         <div className="flex items-center gap-2">
-          <h3 className="truncate text-base font-semibold text-gray-900">{template.nom}</h3>
-          <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${template.estPublic ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}`}>
+          <h3 className="truncate text-base font-semibold text-ink">{template.nom}</h3>
+          <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${template.estPublic ? 'bg-valid-soft text-valid' : 'bg-paper-deep text-ink'}`}>
             {template.estPublic ? 'Public' : 'Privé'}
           </span>
         </div>
-        {template.description && <p className="mt-1 line-clamp-2 text-sm text-gray-600">{template.description}</p>}
-        <p className="mt-2 text-xs text-gray-500">
+        {template.description && <p className="mt-1 line-clamp-2 text-sm text-ink-soft">{template.description}</p>}
+        <p className="mt-2 text-xs text-ink-soft">
           Type : {typeLabels[template.typeContenu] ?? template.typeContenu}
         </p>
       </div>
       <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
         <Link
           to={`/admin/templates?edit=${template.id}`}
-          className="rounded-md bg-gray-100 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-200"
+          className="rounded-control bg-paper-deep px-2 py-1 text-xs font-medium text-ink hover:bg-line"
         >
           Modifier
         </Link>
@@ -87,7 +87,7 @@ function TemplateCard({ template, onDelete }: TemplateCardProps) {
           <button
             type="button"
             onClick={() => onDelete(template.id)}
-            className="rounded-md px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50"
+            className="rounded-control px-2 py-1 text-xs font-medium text-danger hover:bg-danger-soft"
           >
             Supprimer
           </button>

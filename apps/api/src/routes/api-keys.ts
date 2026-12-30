@@ -16,11 +16,15 @@ const permissionSchema = z.enum([
   'qrcodes:update',
   'qrcodes:delete',
   'stats:read',
+  'fiches:read',
+  'fiches:create',
+  'fiches:update',
+  'fiches:delete',
   'admin:campaigns',
   'admin:templates',
 ]);
 
-const createApiKeySchema = z.object({
+export const createApiKeySchema = z.object({
   nom: z.string().min(1).max(100).transform((v) => v.trim()),
   permissions: z.array(permissionSchema).optional(),
   // Accepte ISO complet comme `datetime-local` ("2026-12-31T23:59") ;

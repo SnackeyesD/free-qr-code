@@ -33,7 +33,7 @@ const canRead = requirePermission("qrcodes:read") as unknown as AppMiddleware;
 const canUpdate = requirePermission("qrcodes:update") as unknown as AppMiddleware;
 const canStats = requirePermission("stats:read") as unknown as AppMiddleware;
 
-const routingStatsQuerySchema = z.object({
+export const routingStatsQuerySchema = z.object({
   from: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "Format attendu : AAAA-MM-JJ")

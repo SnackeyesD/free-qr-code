@@ -4,23 +4,23 @@ export default function PrivacyPage() {
   ).replace(/\/$/, '');
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8 text-gray-900">
-      <h1 className="text-3xl font-bold">Politique de confidentialité</h1>
-      <p className="mt-4 text-gray-600">
+    <div className="mx-auto max-w-3xl px-5 py-16 sm:px-6 lg:py-24">
+      <h1 className="font-display text-4xl font-semibold leading-tight tracking-[-0.025em] sm:text-5xl">Politique de confidentialité</h1>
+      <p className="mt-4 leading-7 text-ink-soft">
         Cette page détaille la collecte, l'utilisation et la protection de vos données personnelles lorsque vous utilisez Free QR Code.
       </p>
 
       <section className="mt-10">
-        <h2 className="text-xl font-semibold">1. Responsable du traitement</h2>
-        <p className="mt-3 text-gray-600">
+        <h2 className="font-display text-2xl font-semibold tracking-[-0.015em]">1. Responsable du traitement</h2>
+        <p className="mt-3 leading-7 text-ink-soft">
           Le responsable du traitement des données est l'éditeur de Free QR Code. Pour toute question relative à vos données, vous pouvez nous contacter via les moyens disponibles sur le site.
         </p>
       </section>
 
       <section className="mt-8">
-        <h2 className="text-xl font-semibold">2. Données collectées</h2>
-        <p className="mt-3 text-gray-600">Nous collectons les données suivantes :</p>
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-gray-600">
+        <h2 className="font-display text-2xl font-semibold tracking-[-0.015em]">2. Données collectées</h2>
+        <p className="mt-3 leading-7 text-ink-soft">Nous collectons les données suivantes :</p>
+        <ul className="mt-3 list-disc space-y-1 pl-5 leading-7 text-ink-soft">
           <li>
             <strong>Données de compte :</strong> adresse e-mail, mot de passe (chiffré), nom ou raison sociale, et préférences de profil lors de votre inscription.
           </li>
@@ -37,9 +37,9 @@ export default function PrivacyPage() {
       </section>
 
       <section className="mt-8">
-        <h2 className="text-xl font-semibold">3. Finalités du traitement</h2>
-        <p className="mt-3 text-gray-600">Vos données sont utilisées pour :</p>
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-gray-600">
+        <h2 className="font-display text-2xl font-semibold tracking-[-0.015em]">3. Finalités du traitement</h2>
+        <p className="mt-3 leading-7 text-ink-soft">Vos données sont utilisées pour :</p>
+        <ul className="mt-3 list-disc space-y-1 pl-5 leading-7 text-ink-soft">
           <li>Créer, stocker et gérer vos QR codes et modèles ;</li>
           <li>Vous fournir des statistiques d'analyse et de performance ;</li>
           <li>Garantir la sécurité de votre compte et du service ;</li>
@@ -49,11 +49,11 @@ export default function PrivacyPage() {
       </section>
 
       <section className="mt-8">
-        <h2 className="text-xl font-semibold">4. Cookies et technologies similaires</h2>
-        <p className="mt-3 text-gray-600">
+        <h2 className="font-display text-2xl font-semibold tracking-[-0.015em]">4. Cookies et technologies similaires</h2>
+        <p className="mt-3 leading-7 text-ink-soft">
           Free QR Code utilise des cookies et des technologies similaires pour assurer le fonctionnement du service, sécuriser votre authentification, mémoriser vos préférences et analyser l'usage de la plateforme. Vous pouvez configurer votre navigateur pour refuser certains cookies, mais cela peut affecter certaines fonctionnalités.
         </p>
-        <p className="mt-3 text-gray-600">
+        <p className="mt-3 leading-7 text-ink-soft">
           Aucun cookie publicitaire ou de pistage tiers n'est utilisé. Les cookies de comptage
           par appareil décrits ci-dessous ne sont posés qu'après un accord explicite du
           visiteur, sur les QR codes qui en ont besoin.
@@ -61,14 +61,14 @@ export default function PrivacyPage() {
       </section>
 
       <section className="mt-8">
-        <h2 className="text-xl font-semibold">5. Comptage des scans par appareil</h2>
-        <p className="mt-3 text-gray-600">
+        <h2 className="font-display text-2xl font-semibold tracking-[-0.015em]">5. Comptage des scans par appareil</h2>
+        <p className="mt-3 leading-7 text-ink-soft">
           Certains QR codes adaptent leur contenu après plusieurs visites du même appareil
           (par exemple, afficher une prise de contact après le troisième scan). Ce mécanisme
           repose sur un consentement explicite, donné sur une page intermédiaire avant tout
           dépôt de cookie.
         </p>
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-gray-600">
+        <ul className="mt-3 list-disc space-y-1 pl-5 leading-7 text-ink-soft">
           <li>
             <strong>Finalité :</strong> compter les scans de cet appareil pour adapter le
             contenu du QR code. Aucune autre utilisation.
@@ -109,7 +109,7 @@ export default function PrivacyPage() {
             <strong>Retrait :</strong> vous pouvez retirer votre consentement à tout moment
             depuis{' '}
             <a
-              className="text-indigo-600 underline"
+              className="text-signal-deep underline underline-offset-4"
               href={`${apiBaseUrl}/consentement`}
               rel="noopener"
             >
@@ -118,48 +118,48 @@ export default function PrivacyPage() {
             . Le compteur et le lien avec vos scans sont alors supprimés.
           </li>
         </ul>
-        <p className="mt-3 text-gray-600">
+        <p className="mt-3 leading-7 text-ink-soft">
           Les scans effectués sans consentement restent comptés dans les statistiques
           agrégées du propriétaire du QR code, mais ne sont jamais attribués à un appareil.
         </p>
       </section>
 
       <section className="mt-8">
-        <h2 className="text-xl font-semibold">6. Hébergement et conservation</h2>
-        <p className="mt-3 text-gray-600">
+        <h2 className="font-display text-2xl font-semibold tracking-[-0.015em]">6. Hébergement et conservation</h2>
+        <p className="mt-3 leading-7 text-ink-soft">
           Les données sont hébergées par des prestataires techniques sélectionnés pour leurs garanties de sécurité. Vos informations sont conservées pendant la durée nécessaire aux finalités décrites, puis supprimées ou anonymisées, sous réserve des obligations légales de conservation.
         </p>
       </section>
 
       <section className="mt-8">
-        <h2 className="text-xl font-semibold">7. Partage des données</h2>
-        <p className="mt-3 text-gray-600">
+        <h2 className="font-display text-2xl font-semibold tracking-[-0.015em]">7. Partage des données</h2>
+        <p className="mt-3 leading-7 text-ink-soft">
           Nous ne vendons ni ne louons vos données personnelles. Elles peuvent être transmises à des sous-traitants strictement nécessaires au fonctionnement du service (hébergement, envoi d'e-mails, analyse) et liés par des obligations contractuelles de confidentialité et de sécurité.
         </p>
       </section>
 
       <section className="mt-8">
-        <h2 className="text-xl font-semibold">8. Sécurité</h2>
-        <p className="mt-3 text-gray-600">
+        <h2 className="font-display text-2xl font-semibold tracking-[-0.015em]">8. Sécurité</h2>
+        <p className="mt-3 leading-7 text-ink-soft">
           Nous mettons en œuvre des mesures techniques et organisationnelles appropriées pour protéger vos données contre tout accès non autorisé, altération, perte ou divulgation. Cependant, aucun système n'est infaillible et nous ne pouvons garantir une sécurité absolue.
         </p>
       </section>
 
       <section className="mt-8">
-        <h2 className="text-xl font-semibold">9. Vos droits</h2>
-        <p className="mt-3 text-gray-600">
+        <h2 className="font-display text-2xl font-semibold tracking-[-0.015em]">9. Vos droits</h2>
+        <p className="mt-3 leading-7 text-ink-soft">
           Conformément à la réglementation applicable, vous disposez d'un droit d'accès, de rectification, de suppression, de limitation du traitement et de portabilité de vos données. Vous pouvez exercer ces droits depuis les paramètres de votre compte ou en nous contactant directement.
         </p>
       </section>
 
       <section className="mt-8">
-        <h2 className="text-xl font-semibold">10. Modifications de la politique</h2>
-        <p className="mt-3 text-gray-600">
+        <h2 className="font-display text-2xl font-semibold tracking-[-0.015em]">10. Modifications de la politique</h2>
+        <p className="mt-3 leading-7 text-ink-soft">
           Nous pouvons mettre à jour cette politique de confidentialité à tout moment. La date de dernière mise à jour est indiquée ci-dessous. Nous vous invitons à la consulter régulièrement.
         </p>
       </section>
 
-      <p className="mt-10 text-sm text-gray-500">
+      <p className="mt-10 text-sm text-ink-soft">
         Dernière mise à jour : 12 novembre 2026
       </p>
     </div>

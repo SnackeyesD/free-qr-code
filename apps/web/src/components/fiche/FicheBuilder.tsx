@@ -41,10 +41,10 @@ function prochaineOption(options: OptionChampFiche[]): string {
 }
 
 function boutonClasse(desactive: boolean): string {
-  return `rounded-md px-2 py-1 text-xs font-semibold ${
+  return `rounded-control px-2 py-1 text-xs font-semibold ${
     desactive
-      ? 'cursor-not-allowed bg-gray-50 text-gray-300'
-      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+      ? 'cursor-not-allowed bg-paper text-ink-soft'
+      : 'bg-paper-deep text-ink hover:bg-line'
   }`;
 }
 
@@ -151,8 +151,8 @@ export function FicheBuilder({ schema, onChange, disabled = false }: FicheBuilde
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold text-gray-900">Champs de la fiche</h3>
-          <p className="mt-1 text-xs text-gray-500">
+          <h3 className="text-sm font-semibold text-ink">Champs de la fiche</h3>
+          <p className="mt-1 text-xs text-ink-soft">
             {champs.length} / {MAX_CHAMPS} éléments. Les libellés sont rendus en texte strict.
           </p>
         </div>
@@ -177,8 +177,8 @@ export function FicheBuilder({ schema, onChange, disabled = false }: FicheBuilde
       </div>
 
       {champs.length === 0 ? (
-        <div className="rounded-md border border-dashed border-gray-300 bg-gray-50 p-6 text-center">
-          <p className="text-sm text-gray-600">
+        <div className="rounded-control border border-dashed border-line-strong bg-paper p-6 text-center">
+          <p className="text-sm text-ink-soft">
             Ajoutez un premier champ pour composer la fiche.
           </p>
         </div>
@@ -191,17 +191,17 @@ export function FicheBuilder({ schema, onChange, disabled = false }: FicheBuilde
             return (
               <li
                 key={`${champ.cle}-${index}`}
-                className={`rounded-lg border p-4 ${
+                className={`rounded-card border p-4 ${
                   estSection
-                    ? 'border-indigo-100 bg-indigo-50/50'
-                    : 'border-gray-200 bg-white'
+                    ? 'border-ink bg-paper-deep'
+                    : 'border-line bg-card'
                 }`}
               >
                 <div className="flex flex-wrap items-start gap-3">
                   <div className="min-w-0 flex-1">
                     <label
                       htmlFor={`champ-libelle-${index}`}
-                      className="block text-xs font-medium text-gray-600"
+                      className="block text-xs font-medium text-ink-soft"
                     >
                       Libellé
                     </label>
@@ -215,14 +215,14 @@ export function FicheBuilder({ schema, onChange, disabled = false }: FicheBuilde
                         majChamp(index, { libelle: event.target.value })
                       }
                       placeholder={estSection ? 'Ex. Coordonnées' : 'Ex. Nom complet'}
-                      className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+                      className="mt-1 block w-full rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
                     />
                   </div>
 
                   <div className="w-full sm:w-44">
                     <label
                       htmlFor={`champ-type-${index}`}
-                      className="block text-xs font-medium text-gray-600"
+                      className="block text-xs font-medium text-ink-soft"
                     >
                       Type
                     </label>
@@ -233,7 +233,7 @@ export function FicheBuilder({ schema, onChange, disabled = false }: FicheBuilde
                       onChange={(event) =>
                         changerType(index, event.target.value as TypeChampFiche)
                       }
-                      className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+                      className="mt-1 block w-full rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
                     >
                       {TYPES.map((type) => (
                         <option key={type.value} value={type.value}>
@@ -267,7 +267,7 @@ export function FicheBuilder({ schema, onChange, disabled = false }: FicheBuilde
                       onClick={() => supprimerChamp(index)}
                       disabled={disabled}
                       aria-label="Supprimer le champ"
-                      className="rounded-md bg-red-50 px-2 py-1 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:cursor-not-allowed disabled:text-red-300"
+                      className="rounded-control bg-danger-soft px-2 py-1 text-xs font-semibold text-danger hover:bg-danger/20 disabled:cursor-not-allowed disabled:text-danger/50"
                     >
                       Supprimer
                     </button>
@@ -276,7 +276,7 @@ export function FicheBuilder({ schema, onChange, disabled = false }: FicheBuilde
 
                 {!estSection && (
                   <div className="mt-3 flex flex-wrap items-center gap-4">
-                    <label className="flex items-center gap-2 text-xs font-medium text-gray-600">
+                    <label className="flex items-center gap-2 text-xs font-medium text-ink-soft">
                       <input
                         type="checkbox"
                         checked={champ.obligatoire === true}
@@ -284,7 +284,7 @@ export function FicheBuilder({ schema, onChange, disabled = false }: FicheBuilde
                         onChange={(event) =>
                           majChamp(index, { obligatoire: event.target.checked })
                         }
-                        className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                        className="h-4 w-4 rounded border-ink-mute text-signal-deep"
                       />
                       Obligatoire
                     </label>
@@ -299,7 +299,7 @@ export function FicheBuilder({ schema, onChange, disabled = false }: FicheBuilde
                           majChamp(index, { aide: event.target.value || undefined })
                         }
                         placeholder="Aide affichée sous le champ (facultatif)"
-                        className="block w-full rounded-md border border-gray-300 px-3 py-2 text-xs focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+                        className="block w-full rounded-control border border-ink-mute px-3 py-2 text-xs focus:border-signal-deep"
                       />
                     </div>
                   </div>
@@ -316,14 +316,14 @@ export function FicheBuilder({ schema, onChange, disabled = false }: FicheBuilde
                         majChamp(index, { aide: event.target.value || undefined })
                       }
                       placeholder="Description de la section (facultatif)"
-                      className="block w-full rounded-md border border-gray-300 px-3 py-2 text-xs focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+                      className="block w-full rounded-control border border-ink-mute px-3 py-2 text-xs focus:border-signal-deep"
                     />
                   </div>
                 )}
 
                 {estListe && (
-                  <div className="mt-3 rounded-md bg-gray-50 p-3">
-                    <p className="text-xs font-medium text-gray-600">Options de la liste</p>
+                  <div className="mt-3 rounded-control bg-paper p-3">
+                    <p className="text-xs font-medium text-ink-soft">Options de la liste</p>
                     <div className="mt-2 space-y-2">
                       {(champ.options ?? []).map((option, indexOption) => (
                         <div key={`${option.valeur}-${indexOption}`} className="flex gap-2">
@@ -339,7 +339,7 @@ export function FicheBuilder({ schema, onChange, disabled = false }: FicheBuilde
                             }
                             placeholder="Valeur"
                             aria-label={`Valeur de l'option ${indexOption + 1}`}
-                            className="w-32 rounded-md border border-gray-300 px-2 py-1 text-xs focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+                            className="w-32 rounded-control border border-ink-mute px-2 py-1 text-xs focus:border-signal-deep"
                           />
                           <input
                             type="text"
@@ -353,7 +353,7 @@ export function FicheBuilder({ schema, onChange, disabled = false }: FicheBuilde
                             }
                             placeholder="Libellé affiché"
                             aria-label={`Libellé de l'option ${indexOption + 1}`}
-                            className="min-w-0 flex-1 rounded-md border border-gray-300 px-2 py-1 text-xs focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+                            className="min-w-0 flex-1 rounded-control border border-ink-mute px-2 py-1 text-xs focus:border-signal-deep"
                           />
                           <button
                             type="button"
@@ -373,7 +373,7 @@ export function FicheBuilder({ schema, onChange, disabled = false }: FicheBuilde
                       type="button"
                       onClick={() => ajouterOption(index)}
                       disabled={disabled || (champ.options ?? []).length >= 50}
-                      className="mt-2 text-xs font-semibold text-indigo-700 hover:text-indigo-900 disabled:text-gray-400"
+                      className="mt-2 text-xs font-semibold text-signal-deep hover:text-ink disabled:text-ink-soft"
                     >
                       + Ajouter une option
                     </button>

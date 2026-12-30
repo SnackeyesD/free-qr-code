@@ -27,7 +27,7 @@ const MAX_COMPTEURS = 8;
 const MAX_SCANS_COMPTEUR = 1_000_000;
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const ALIAS_RE = /^[a-z0-9]{1,32}$/;
+const ALIAS_RE = /^[a-z0-9-]{1,40}$/;
 
 export function estUuidValide(valeur: string | undefined | null): valeur is string {
   return typeof valeur === "string" && UUID_RE.test(valeur);

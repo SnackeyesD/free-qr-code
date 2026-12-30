@@ -41,7 +41,7 @@ export function QRPreview({
   if (!content || !resolvedUrl || error) {
     return (
       <div
-        className={`flex items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 text-gray-400 ${className}`}
+        className={`flex items-center justify-center rounded-card border-2 border-dashed border-ink-mute bg-paper text-ink-soft ${className}`}
         style={{ width: size, height: size }}
       >
         <span className="text-sm">Aperçu indisponible</span>
@@ -57,7 +57,7 @@ export function QRPreview({
       <img
         src={resolvedUrl}
         alt="Aperçu du QR code"
-        className="rounded-lg border border-gray-200 bg-white object-contain p-2"
+        className="rounded-card border border-line bg-white object-contain p-2"
         style={{ width: size, height: size }}
         onError={() => setError(true)}
       />
@@ -69,7 +69,7 @@ export function QRPreview({
           <img
             src={design.logoUrl}
             alt=""
-            className="rounded-full border-2 border-white bg-white object-contain shadow-sm"
+            className="rounded-full border-2 border-white bg-white object-contain"
             style={{ width: size * 0.2, height: size * 0.2 }}
             onError={(e) => (e.currentTarget.style.display = "none")}
           />
@@ -95,7 +95,7 @@ export function QRDesignPanel({
         <div>
           <label
             htmlFor="qr-color"
-            className="block text-sm font-medium text-gray-700"
+            className="block text-sm font-medium text-ink"
           >
             Couleur
           </label>
@@ -105,9 +105,9 @@ export function QRDesignPanel({
               type="color"
               value={design.couleur || "#000000"}
               onChange={(e) => setDesignValue("couleur", e.target.value)}
-              className="h-10 w-10 rounded border border-gray-300 p-1"
+              className="h-10 w-10 rounded border border-ink-mute p-1"
             />
-            <span className="text-sm text-gray-600">
+            <span className="text-sm text-ink-soft">
               {design.couleur || "#000000"}
             </span>
           </div>
@@ -115,7 +115,7 @@ export function QRDesignPanel({
         <div>
           <label
             htmlFor="qr-bg"
-            className="block text-sm font-medium text-gray-700"
+            className="block text-sm font-medium text-ink"
           >
             Fond
           </label>
@@ -125,9 +125,9 @@ export function QRDesignPanel({
               type="color"
               value={design.background || "#ffffff"}
               onChange={(e) => setDesignValue("background", e.target.value)}
-              className="h-10 w-10 rounded border border-gray-300 p-1"
+              className="h-10 w-10 rounded border border-ink-mute p-1"
             />
-            <span className="text-sm text-gray-600">
+            <span className="text-sm text-ink-soft">
               {design.background || "#ffffff"}
             </span>
           </div>
@@ -137,7 +137,7 @@ export function QRDesignPanel({
       <div>
         <label
           htmlFor="qr-size"
-          className="block text-sm font-medium text-gray-700"
+          className="block text-sm font-medium text-ink"
         >
           Taille de l'image ({design.taille || 400}px)
         </label>
@@ -156,7 +156,7 @@ export function QRDesignPanel({
       <div>
         <label
           htmlFor="qr-correction"
-          className="block text-sm font-medium text-gray-700"
+          className="block text-sm font-medium text-ink"
         >
           Niveau de correction
         </label>
@@ -169,7 +169,7 @@ export function QRDesignPanel({
               e.target.value as QRCodeDesign["correction"],
             )
           }
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+          className="mt-1 block w-full rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
         >
           <option value="L">L (~7%)</option>
           <option value="M">M (~15%)</option>
@@ -184,9 +184,9 @@ export function QRDesignPanel({
           type="checkbox"
           checked={design.cadre || false}
           onChange={(e) => setDesignValue("cadre", e.target.checked)}
-          className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+          className="rounded border-ink-mute text-signal-deep"
         />
-        <label htmlFor="qr-frame" className="text-sm font-medium text-gray-700">
+        <label htmlFor="qr-frame" className="text-sm font-medium text-ink">
           Ajouter un cadre
         </label>
       </div>
@@ -194,7 +194,7 @@ export function QRDesignPanel({
       <div>
         <label
           htmlFor="qr-logo"
-          className="block text-sm font-medium text-gray-700"
+          className="block text-sm font-medium text-ink"
         >
           URL du logo (optionnel)
         </label>
@@ -204,7 +204,7 @@ export function QRDesignPanel({
           value={design.logoUrl || ""}
           onChange={(e) => setDesignValue("logoUrl", e.target.value)}
           placeholder="https://example.com/logo.png"
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+          className="mt-1 block w-full rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
         />
       </div>
     </div>

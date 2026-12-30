@@ -77,8 +77,8 @@ export default function SessionsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Sessions actives</h2>
-          <p className="mt-2 text-gray-600">
+          <h2 className="font-display text-3xl font-semibold text-ink tracking-[-0.02em]">Sessions actives</h2>
+          <p className="mt-2 text-ink-soft">
             Visualisez et révoquez les sessions connectées à votre compte.
           </p>
         </div>
@@ -87,7 +87,7 @@ export default function SessionsPage() {
             type="button"
             onClick={() => void handleRevokeAllOthers()}
             disabled={isRevokingAll}
-            className="rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-500 disabled:opacity-50"
+            className="rounded-control bg-danger px-4 py-2 text-sm font-semibold text-white hover:bg-danger/90 disabled:opacity-50"
           >
             {isRevokingAll ? 'Révocation…' : 'Révoquer toutes les autres sessions'}
           </button>
@@ -95,18 +95,18 @@ export default function SessionsPage() {
       </div>
 
       {isSuccess && !error && (
-        <div className="rounded-md bg-green-50 p-4 text-sm text-green-800" role="status">
+        <div className="rounded-control bg-valid-soft p-4 text-sm text-valid" role="status">
           Opération effectuée avec succès.
         </div>
       )}
 
       {error && (
-        <div className="rounded-md bg-red-50 p-4 text-sm text-red-700" role="alert">
+        <div className="rounded-control bg-danger-soft p-4 text-sm text-danger" role="alert">
           {error}
           <button
             type="button"
             onClick={() => void refetch()}
-            className="ml-2 font-semibold underline hover:text-red-800"
+            className="ml-2 font-semibold underline hover:text-ink"
           >
             Réessayer
           </button>
@@ -115,69 +115,69 @@ export default function SessionsPage() {
 
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
-          <p className="text-gray-600">Chargement des sessions…</p>
+          <p className="text-ink-soft">Chargement des sessions…</p>
         </div>
       ) : activeSessions.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50 p-8 text-center">
-          <p className="text-sm text-gray-600">Aucune session active pour le moment.</p>
+        <div className="rounded-card border border-dashed border-line-strong bg-paper p-8 text-center">
+          <p className="text-sm text-ink-soft">Aucune session active pour le moment.</p>
           <button
             type="button"
             onClick={() => void refetch()}
-            className="mt-3 inline-flex rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
+            className="mt-3 inline-flex rounded-control bg-signal px-3 py-2 text-sm font-semibold text-white hover:bg-signal-deep"
           >
             Actualiser
           </button>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+        <div className="overflow-hidden rounded-card border border-line bg-card">
+          <table className="min-w-full divide-y divide-line">
+            <thead className="bg-paper">
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-ink-soft">
                   Appareil / navigateur
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-ink-soft">
                   IP
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-ink-soft">
                   Créée le
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-ink-soft">
                   Dernière utilisation
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-ink-soft">
                   Expiration
                 </th>
-                <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500">
+                <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-ink-soft">
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody className="divide-y divide-line">
               {activeSessions.map((session) => (
-                <tr key={session.id} className="hover:bg-gray-50">
+                <tr key={session.id} className="hover:bg-paper-deep">
                   <td className="px-4 py-3">
                     <div className="flex flex-col">
-                      <span className="text-sm font-medium text-gray-900">
+                      <span className="text-sm font-medium text-ink">
                         {formatUA(session.userAgent)}
                       </span>
                       {session.isCurrent && (
-                        <span className="mt-1 inline-flex w-fit items-center rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800">
+                        <span className="mt-1 inline-flex w-fit items-center rounded-full bg-valid-soft px-2 py-0.5 text-xs font-medium text-valid">
                           Session courante
                         </span>
                       )}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-sm text-gray-600">
+                  <td className="px-4 py-3 text-sm text-ink-soft">
                     {session.adresseIP ?? '—'}
                   </td>
-                  <td className="px-4 py-3 text-sm text-gray-600">
+                  <td className="px-4 py-3 text-sm text-ink-soft">
                     {formatDateTime(session.dateCreation)}
                   </td>
-                  <td className="px-4 py-3 text-sm text-gray-600">
+                  <td className="px-4 py-3 text-sm text-ink-soft">
                     {formatDateTime(session.dateDerniereUtilisation)}
                   </td>
-                  <td className="px-4 py-3 text-sm text-gray-600">
+                  <td className="px-4 py-3 text-sm text-ink-soft">
                     {formatDateTime(session.dateExpiration)}
                   </td>
                   <td className="px-4 py-3 text-right text-sm">
@@ -185,7 +185,7 @@ export default function SessionsPage() {
                       type="button"
                       onClick={() => void handleRevoke(session.id, session.userAgent)}
                       disabled={isRevoking || revokingId === session.id}
-                      className="font-medium text-red-600 hover:text-red-800 disabled:opacity-50"
+                      className="font-medium text-danger hover:text-ink disabled:opacity-50"
                     >
                       {revokingId === session.id ? 'Révocation…' : 'Révoquer'}
                     </button>

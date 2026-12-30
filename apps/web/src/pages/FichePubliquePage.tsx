@@ -74,17 +74,17 @@ export default function FichePubliquePage() {
   }, [publicId]);
 
   return (
-    <div className="min-h-screen bg-gray-100 px-4 py-8 print:bg-white print:py-0">
+    <div className="theme-encre min-h-screen px-4 py-8 print:bg-white print:py-0">
       <div className="mx-auto max-w-2xl">
         <div className="mb-4 flex items-center justify-between gap-3 print:hidden">
-          <Link to="/" className="text-sm font-semibold text-gray-700 hover:text-gray-900">
+          <Link to="/" className="inline-flex min-h-[44px] items-center font-display text-lg font-semibold">
             Free QR Code
           </Link>
           {etat === 'pret' && (
             <button
               type="button"
               onClick={() => window.print()}
-              className="rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50"
+              className="rounded-control bg-card px-3 py-2 text-sm font-semibold text-ink hover:bg-paper-deep"
             >
               Imprimer / PDF
             </button>
@@ -92,13 +92,13 @@ export default function FichePubliquePage() {
         </div>
 
         {etat === 'pret' && fiche?.schema.nature === 'carte' && (
-          <div className="mb-4 rounded-xl border border-indigo-100 bg-white p-4 shadow-sm print:hidden">
+          <div className="mb-4 rounded-card border border-ink bg-card p-4 print:hidden">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-sm font-semibold text-gray-900">
+                <p className="text-sm font-semibold text-ink">
                   Enregistrer ce contact
                 </p>
-                <p className="mt-0.5 text-xs text-gray-500">
+                <p className="mt-0.5 text-xs text-ink-soft">
                   Fichier vCard (.vcf) compatible avec le carnet d’adresses de
                   votre téléphone.
                 </p>
@@ -106,7 +106,7 @@ export default function FichePubliquePage() {
               <a
                 href={ficheApi.urlVcfPublique(fiche.publicId)}
                 download
-                className="inline-flex items-center gap-2 rounded-md bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500"
+                className="inline-flex items-center gap-2 rounded-control bg-signal px-4 py-2.5 text-sm font-semibold text-white hover:bg-signal-deep"
               >
                 <svg
                   viewBox="0 0 20 20"
@@ -128,10 +128,10 @@ export default function FichePubliquePage() {
 
         {etat === 'chargement' && (
           <div
-            className="flex items-center justify-center rounded-lg bg-white p-12 shadow-sm"
+            className="flex items-center justify-center rounded-card bg-card p-12 border border-line"
             role="status"
           >
-            <p className="text-gray-600">Chargement de la fiche…</p>
+            <p className="text-ink-soft">Chargement de la fiche…</p>
           </div>
         )}
 
@@ -141,14 +141,14 @@ export default function FichePubliquePage() {
               titre={fiche.titre}
               schema={fiche.schema}
               valeurs={fiche.valeurs}
-              className="shadow-md print:shadow-none"
+              className="print:border-0"
             />
             {fiche.schema.nature === 'carte' && (
               <div className="mt-4 text-center print:hidden">
                 <a
                   href={ficheApi.urlVcfPublique(fiche.publicId)}
                   download
-                  className="inline-flex items-center gap-2 rounded-md bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-gray-800"
+                  className="inline-flex items-center gap-2 rounded-control bg-ink px-4 py-2.5 text-sm font-semibold text-white hover:bg-signal-deep"
                 >
                   Ajouter à mes contacts
                 </a>
@@ -158,12 +158,12 @@ export default function FichePubliquePage() {
         )}
 
         {(etat === 'introuvable' || etat === 'archivee') && (
-          <div className="rounded-lg bg-white p-10 text-center shadow-sm">
-            <h1 className="text-xl font-semibold text-gray-900">Fiche indisponible</h1>
-            <p className="mt-2 text-sm text-gray-600">{MESSAGES[etat]}</p>
+          <div className="rounded-card bg-card p-10 text-center border border-line">
+            <h1 className="text-xl font-semibold text-ink">Fiche indisponible</h1>
+            <p className="mt-2 text-sm text-ink-soft">{MESSAGES[etat]}</p>
             <Link
               to="/"
-              className="mt-4 inline-flex rounded-md bg-gray-100 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200"
+              className="mt-4 inline-flex rounded-control bg-paper-deep px-3 py-2 text-sm font-semibold text-ink hover:bg-line"
             >
               Découvrir Free QR Code
             </Link>
@@ -171,20 +171,20 @@ export default function FichePubliquePage() {
         )}
 
         {etat === 'erreur' && (
-          <div className="rounded-lg bg-white p-10 text-center shadow-sm">
-            <h1 className="text-xl font-semibold text-gray-900">Fiche indisponible</h1>
-            <p className="mt-2 text-sm text-gray-600">{message}</p>
+          <div className="rounded-card bg-card p-10 text-center border border-line">
+            <h1 className="text-xl font-semibold text-ink">Fiche indisponible</h1>
+            <p className="mt-2 text-sm text-ink-soft">{message}</p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="mt-4 rounded-md bg-gray-100 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200"
+              className="mt-4 rounded-control bg-paper-deep px-3 py-2 text-sm font-semibold text-ink hover:bg-line"
             >
               Réessayer
             </button>
           </div>
         )}
 
-        <p className="mt-6 text-center text-xs text-gray-500 print:hidden">
+        <p className="mt-6 text-center text-xs text-ink-soft print:hidden">
           Aucun traceur, aucune statistique de consultation, aucun appel à un service tiers.
         </p>
       </div>

@@ -102,6 +102,20 @@ describe('Auth API', () => {
     expect(body.accessToken).toBeDefined();
   });
 
+  it('en production, le refresh token est envoyé depuis le front (autre site)', async () => {
+    const env = { ...ctx.env, API_BASE_URL: 'https://api.example.workers.dev' };
+    await createVerifiedUser(env, 'lax@example.com', 'StrongPass123!', 'Lax');
+    const login = await makeRequest(app, env, 'POST', '/auth/login', {
+      body: { email: 'lax@example.com', motDePasse: 'StrongPass123!' },
+    });
+    expect(login.status).toBe(200);
+    const cookies = login.headers.getSetCookie();
+    const refresh = cookies.find((c) => c.startsWith('refreshToken='));
+    expect(refresh).toMatch(/; HttpOnly; Secure; SameSite=None; Partitioned; Path=\/auth\/refresh;/);
+    const access = cookies.find((c) => c.startsWith('accessToken='));
+    expect(access).toContain('SameSite=Lax');
+  });
+
   it('POST /auth/refresh rejects revoked token', async () => {
     await createVerifiedUser(ctx.env, 'grace@example.com', 'StrongPass123!', 'Grace');
     const login = await makeRequest(app, ctx.env, 'POST', '/auth/login', {

@@ -6,6 +6,29 @@ export default {
   ],
   theme: {
     extend: {
+      // Direction artistique « Encre & Signal » (doc/DIRECTION_ARTISTIQUE_2026-12-28.html).
+      // Utiliser ces noms plutôt que les couleurs et rayons par défaut de Tailwind.
+      colors: {
+        paper: { DEFAULT: '#F4EFE4', deep: '#EAE4D5' },
+        card: '#FBF8F1',
+        ink: { DEFAULT: '#161812', soft: '#4F5147', mute: '#7E7868' },
+        line: { DEFAULT: '#D9D2C0', strong: '#B7AF99' },
+        // Action et accent. Jamais pour une erreur : voir danger.
+        signal: { DEFAULT: '#C93812', deep: '#B8320C', bright: '#E8501F', soft: '#F6D9CC' },
+        danger: { DEFAULT: '#9F1239', soft: '#F8DCE3' },
+        warn: { DEFAULT: '#8A4B00', soft: '#F3E3C8' },
+        valid: { DEFAULT: '#1F6B4F', soft: '#DCE9E1' },
+        // Lime : texte uniquement sur fond encre (1,0:1 sur papier).
+        signature: '#D4FF3A',
+      },
+      fontFamily: {
+        display: ['Fraunces', 'Georgia', 'serif'],
+        signature: ['"Instrument Serif"', 'Georgia', 'serif'],
+        text: ['"IBM Plex Sans"', 'system-ui', 'sans-serif'],
+        data: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
+      },
+      borderRadius: { tag: '4px', control: '8px', card: '14px' },
+      boxShadow: { proof: '0 34px 60px -38px rgb(22 24 18 / .55)' },
       keyframes: {
         'fade-up': {
           from: { opacity: '0', transform: 'translateY(16px)' },

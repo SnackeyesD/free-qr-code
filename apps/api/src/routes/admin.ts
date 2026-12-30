@@ -6,6 +6,7 @@ import {
   createCampaign,
   createTemplate,
   deleteTemplate,
+  estLienDeCampagne,
   getCampaignById,
   getTemplateById,
   listCampaigns,
@@ -122,6 +123,10 @@ trackingRoutes.get('/click', async (c) => {
   const url = c.req.query('u');
   if (!token) throw new HTTPException(400, { message: 'Token manquant' });
   if (!url) throw new HTTPException(400, { message: 'URL cible manquante' });
+  // Lien falsifié ou jeton expiré : on renvoie vers le site, jamais ailleurs.
+  if (!(await estLienDeCampagne(c.env, token, url))) {
+    return c.redirect(c.env.FRONTEND_URL ?? '/', 302);
+  }
   await recordTrackingEvent(c.env, token, 'clic', {
     urlCible: url,
     userAgent: c.req.header('User-Agent') ?? 'unknown',

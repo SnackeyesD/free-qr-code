@@ -106,7 +106,7 @@ export function RoutingEditor({
 
   if (!state.estDynamique) {
     return (
-      <div className="rounded-md bg-amber-50 p-4 text-sm text-amber-800">
+      <div className="rounded-control bg-warn-soft p-4 text-sm text-warn">
         Le routage contextuel nécessite un QR code dynamique. Recréez ce QR en mode
         dynamique pour utiliser plusieurs destinations.
       </div>
@@ -237,9 +237,9 @@ export function RoutingEditor({
       {editionBloquee && (
         <div
           role="status"
-          className="rounded-md border border-gray-200 bg-gray-50 p-4 text-sm text-gray-700"
+          className="rounded-control border border-line bg-paper p-4 text-sm text-ink"
         >
-          <p className="font-semibold text-gray-900">
+          <p className="font-semibold text-ink">
             Édition du routage réservée au plan Pro
           </p>
           <p className="mt-1">
@@ -250,15 +250,15 @@ export function RoutingEditor({
       )}
 
       {error && (
-        <div className="rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</div>
+        <div className="rounded-control bg-danger-soft p-3 text-sm text-danger">{error}</div>
       )}
 
       <fieldset disabled={editionBloquee} className="m-0 space-y-6 border-0 p-0">
-      <section className="rounded-lg bg-white p-4 shadow-sm sm:p-6">
+      <section className="rounded-card bg-card p-4 sm:p-6 border border-line">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-semibold text-gray-900">Destinations</h3>
-            <p className="text-xs text-gray-600">
+            <h3 className="text-sm font-semibold text-ink">Destinations</h3>
+            <p className="text-xs text-ink-soft">
               Une variante par contenu possible. La destination par défaut sert quand aucune
               règle ne correspond.
             </p>
@@ -267,14 +267,14 @@ export function RoutingEditor({
             <button
               type="button"
               onClick={appliquerPresetNetworking}
-              className="rounded-md bg-gray-100 px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-200"
+              className="rounded-control bg-paper-deep px-3 py-2 text-xs font-semibold text-ink hover:bg-line"
             >
               Modèle badge networking
             </button>
             <button
               type="button"
               onClick={ajouterVariante}
-              className="rounded-md bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+              className="rounded-control bg-paper-deep px-3 py-2 text-xs font-semibold text-signal-deep hover:bg-line"
             >
               + Variante
             </button>
@@ -285,31 +285,31 @@ export function RoutingEditor({
           {variantes.map((variante) => (
             <div
               key={variante.id}
-              className="rounded-md border border-gray-200 p-3"
+              className="rounded-control border border-line p-3"
             >
               <div className="grid gap-2 sm:grid-cols-2">
                 <label className="block">
-                  <span className="text-xs font-medium text-gray-600">Libellé</span>
+                  <span className="text-xs font-medium text-ink-soft">Libellé</span>
                   <input
                     type="text"
                     value={variante.libelle}
                     onChange={(e) => majVariante(variante.id, { libelle: e.target.value })}
-                    className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-control border border-ink-mute px-3 py-2 text-sm"
                   />
                 </label>
                 <label className="block">
-                  <span className="text-xs font-medium text-gray-600">URL de destination</span>
+                  <span className="text-xs font-medium text-ink-soft">URL de destination</span>
                   <input
                     type="url"
                     value={variante.contenu}
                     onChange={(e) => majVariante(variante.id, { contenu: e.target.value })}
                     placeholder="https://…"
-                    className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-control border border-ink-mute px-3 py-2 text-sm"
                   />
                 </label>
               </div>
               <div className="mt-2 flex flex-wrap items-center gap-3">
-                <label className="flex items-center gap-2 text-xs text-gray-700">
+                <label className="flex items-center gap-2 text-xs text-ink">
                   <input
                     type="radio"
                     name="variante-defaut"
@@ -322,7 +322,7 @@ export function RoutingEditor({
                   type="button"
                   onClick={() => supprimerVariante(variante.id)}
                   disabled={config.variantes.length <= 1}
-                  className="text-xs font-semibold text-red-600 hover:text-red-700 disabled:opacity-40"
+                  className="text-xs font-semibold text-danger hover:text-ink disabled:opacity-40"
                 >
                   Supprimer
                 </button>
@@ -332,11 +332,11 @@ export function RoutingEditor({
         </div>
       </section>
 
-      <section className="rounded-lg bg-white p-4 shadow-sm sm:p-6">
+      <section className="rounded-card bg-card p-4 sm:p-6 border border-line">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-semibold text-gray-900">Règles</h3>
-            <p className="text-xs text-gray-600">
+            <h3 className="text-sm font-semibold text-ink">Règles</h3>
+            <p className="text-xs text-ink-soft">
               Évaluées de la priorité la plus basse à la plus haute. La première qui
               correspond gagne.
             </p>
@@ -344,7 +344,7 @@ export function RoutingEditor({
           <button
             type="button"
             onClick={ajouterRegle}
-            className="rounded-md bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+            className="rounded-control bg-paper-deep px-3 py-2 text-xs font-semibold text-signal-deep hover:bg-line"
           >
             + Règle
           </button>
@@ -352,18 +352,18 @@ export function RoutingEditor({
 
         <div className="mt-4 space-y-4">
           {reglesTriees.length === 0 && (
-            <p className="rounded-md bg-gray-50 p-3 text-xs text-gray-600">
+            <p className="rounded-control bg-paper p-3 text-xs text-ink-soft">
               Aucune règle : tous les scans vont vers la destination par défaut.
             </p>
           )}
 
           {reglesTriees.map((regle) => (
-            <div key={regle.id} className="rounded-md border border-gray-200 p-3">
+            <div key={regle.id} className="rounded-control border border-line p-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
-                <p className="text-sm font-medium text-gray-900">
+                <p className="text-sm font-medium text-ink">
                   Si {resumerConditions(regle.conditions)} → {libelleDestination(regle)}
                   {Array.isArray(regle.varianteId) && (
-                    <span className="ml-2 rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-semibold text-indigo-700">
+                    <span className="ml-2 rounded-full bg-paper-deep px-2 py-0.5 text-xs font-semibold text-signal-deep">
                       A/B
                     </span>
                   )}
@@ -371,7 +371,7 @@ export function RoutingEditor({
                 <button
                   type="button"
                   onClick={() => supprimerRegle(regle.id)}
-                  className="text-xs font-semibold text-red-600 hover:text-red-700"
+                  className="text-xs font-semibold text-danger hover:text-ink"
                 >
                   Supprimer
                 </button>
@@ -379,16 +379,16 @@ export function RoutingEditor({
 
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 <div>
-                  <span className="text-xs font-medium text-gray-600">Destination</span>
+                  <span className="text-xs font-medium text-ink-soft">Destination</span>
                   {Array.isArray(regle.varianteId) ? (
-                    <p className="mt-1 rounded-md bg-gray-50 px-3 py-2 text-sm text-gray-700">
+                    <p className="mt-1 rounded-control bg-paper px-3 py-2 text-sm text-ink">
                       Tirage A/B entre {regle.varianteId.length} variantes
                     </p>
                   ) : (
                     <select
                       value={regle.varianteId}
                       onChange={(e) => majRegle(regle.id, { varianteId: e.target.value })}
-                      className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                      className="mt-1 w-full rounded-control border border-ink-mute px-3 py-2 text-sm"
                     >
                       {variantes.map((variante) => (
                         <option key={variante.id} value={variante.id}>
@@ -397,7 +397,7 @@ export function RoutingEditor({
                       ))}
                     </select>
                   )}
-                  <label className="mt-2 flex items-center gap-2 text-xs text-gray-700">
+                  <label className="mt-2 flex items-center gap-2 text-xs text-ink">
                     <input
                       type="checkbox"
                       checked={Array.isArray(regle.varianteId)}
@@ -408,7 +408,7 @@ export function RoutingEditor({
                   </label>
                 </div>
                 <label className="block">
-                  <span className="text-xs font-medium text-gray-600">Priorité</span>
+                  <span className="text-xs font-medium text-ink-soft">Priorité</span>
                   <input
                     type="number"
                     min={1}
@@ -419,14 +419,14 @@ export function RoutingEditor({
                         priorite: Number.isFinite(valeur) ? valeur : 1,
                       });
                     }}
-                    className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-control border border-ink-mute px-3 py-2 text-sm"
                   />
                 </label>
               </div>
 
               {Array.isArray(regle.varianteId) && (
-                <div className="mt-3 rounded-md bg-indigo-50 p-3">
-                  <p className="text-xs font-medium text-indigo-900">
+                <div className="mt-3 rounded-control bg-paper-deep p-3">
+                  <p className="text-xs font-medium text-ink">
                     Destinations du tirage (au moins deux)
                   </p>
                   <div className="mt-2 flex flex-wrap gap-3">
@@ -435,7 +435,7 @@ export function RoutingEditor({
                       return (
                         <label
                           key={variante.id}
-                          className="flex items-center gap-2 text-xs text-gray-800"
+                          className="flex items-center gap-2 text-xs text-ink"
                         >
                           <input
                             type="checkbox"
@@ -445,7 +445,7 @@ export function RoutingEditor({
                           />
                           {variante.libelle}
                           {inclus && (
-                            <span className="flex items-center gap-1 text-[11px] text-gray-600">
+                            <span className="flex items-center gap-1 text-xs text-ink-soft">
                               poids
                               <input
                                 type="number"
@@ -460,7 +460,7 @@ export function RoutingEditor({
                                       : 1,
                                   });
                                 }}
-                                className="w-16 rounded-md border border-gray-300 px-2 py-1 text-sm"
+                                className="w-16 rounded-control border border-ink-mute px-2 py-1 text-sm"
                               />
                             </span>
                           )}
@@ -468,7 +468,7 @@ export function RoutingEditor({
                       );
                     })}
                   </div>
-                  <p className="mt-2 text-[11px] text-indigo-800">
+                  <p className="mt-2 text-xs text-ink">
                     La répartition est déterministe : un même appareil (IP + navigateur) revoit
                     toujours la même variante.
                   </p>
@@ -486,10 +486,10 @@ export function RoutingEditor({
         </div>
       </section>
 
-      <section className="rounded-lg bg-white p-4 shadow-sm sm:p-6">
-        <h3 className="text-sm font-semibold text-gray-900">Réglages</h3>
+      <section className="rounded-card bg-card p-4 sm:p-6 border border-line">
+        <h3 className="text-sm font-semibold text-ink">Réglages</h3>
         {utiliseAppareil && (
-          <div className="mt-3 rounded-md bg-amber-50 p-3 text-xs text-amber-800">
+          <div className="mt-3 rounded-control bg-warn-soft p-3 text-xs text-warn">
             Ce QR affichera un écran de consentement au premier scan de chaque appareil.
             Le visiteur peut refuser : dans ce cas, le QR fonctionne normalement et les
             règles « appareil » sont ignorées.
@@ -497,29 +497,29 @@ export function RoutingEditor({
         )}
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <label className="block">
-            <span className="text-xs font-medium text-gray-600">Fuseau horaire du QR</span>
+            <span className="text-xs font-medium text-ink-soft">Fuseau horaire du QR</span>
             <input
               type="text"
               value={config.fuseau}
               onChange={(e) => setConfig({ ...config, fuseau: e.target.value })}
-              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-control border border-ink-mute px-3 py-2 text-sm"
             />
-            <span className="mt-1 block text-[11px] text-gray-500">
+            <span className="mt-1 block text-xs text-ink-soft">
               Utilisé pour les règles horaires : « midi » = midi dans ce fuseau, pas celui du
               visiteur.
             </span>
           </label>
-          <label className="flex items-center gap-3 self-start rounded-md bg-gray-50 px-3 py-3">
+          <label className="flex items-center gap-3 self-start rounded-control bg-paper px-3 py-3">
             <input
               type="checkbox"
               checked={config.actif}
               onChange={(e) => setConfig({ ...config, actif: e.target.checked })}
               className="h-4 w-4"
             />
-            <span className="text-sm text-gray-800">
+            <span className="text-sm text-ink">
               Activer le routage contextuel
               {actifDesactive && (
-                <span className="block text-xs text-amber-700">
+                <span className="block text-xs text-warn">
                   Il faut au moins deux variantes pour activer.
                 </span>
               )}
@@ -529,9 +529,9 @@ export function RoutingEditor({
       </section>
       </fieldset>
 
-      <section className="rounded-lg bg-white p-4 shadow-sm sm:p-6">
-        <h3 className="text-sm font-semibold text-gray-900">Simulateur</h3>
-        <p className="mb-4 text-xs text-gray-600">
+      <section className="rounded-card bg-card p-4 sm:p-6 border border-line">
+        <h3 className="text-sm font-semibold text-ink">Simulateur</h3>
+        <p className="mb-4 text-xs text-ink-soft">
           Vérifie quelle destination serait servie pour un contexte donné, sans attendre un
           vrai scan.
         </p>
@@ -548,7 +548,7 @@ export function RoutingEditor({
               ? "Édition réservée au plan Pro. Vos configurations existantes restent actives."
               : undefined
           }
-          className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+          className="rounded-control bg-signal px-4 py-2 text-sm font-semibold text-white hover:bg-signal-deep disabled:opacity-60"
         >
           {isSaving ? 'Enregistrement…' : 'Enregistrer'}
         </button>
@@ -559,7 +559,7 @@ export function RoutingEditor({
             void onDelete();
           }}
           disabled={isSaving || !state.reglesRoutage}
-          className="rounded-md bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 disabled:opacity-40"
+          className="rounded-control bg-paper-deep px-4 py-2 text-sm font-semibold text-ink hover:bg-line disabled:opacity-40"
         >
           Désactiver le routage
         </button>

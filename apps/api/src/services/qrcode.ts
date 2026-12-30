@@ -24,6 +24,7 @@ import {
   construireUrlPublique,
 } from "./fiche.js";
 import type {
+  CreateLotInput,
   CreateQRCodeInput,
   UpdateQRCodeInput,
   ListQRCodeInput,
@@ -37,6 +38,7 @@ export interface QRCodeRow {
   id_utilisateur: number;
   id_modele: number | null;
   id_fiche: number | null;
+  nom: string | null;
   contenu: string;
   type_contenu: TypeContenuQR;
   est_dynamique: number;
@@ -90,6 +92,7 @@ async function toPublicQR(
   return {
     id: String(row.id),
     idUtilisateur: String(row.id_utilisateur),
+    nom: row.nom ?? undefined,
     contenu: row.contenu,
     typeContenu: row.type_contenu,
     estDynamique: row.est_dynamique === 1,
@@ -126,6 +129,155 @@ async function ensureUniqueAlias(
   });
 }
 
+const ALIAS_PRIS = "Cet alias est déjà utilisé, choisissez-en un autre";
+
+async function verifierAliasLibre(
+  env: AppEnv["Bindings"],
+  alias: string,
+): Promise<string> {
+  const pris = await d1First<{ id: number }>(
+    env,
+    "SELECT id FROM qrcodes WHERE alias_court = ?",
+    alias,
+  );
+  if (pris) throw new HTTPException(409, { message: ALIAS_PRIS });
+  return alias;
+}
+
+const DESIGN_DEFAUT = { taille: 512, correction: "M", cadre: true } as const;
+
+/** Type et contenu à enregistrer, validés pour un QR dynamique. */
+function preparerContenu(input: {
+  type?: string;
+  contenu: string;
+  typeContenu?: TypeContenuQR;
+}): { typeContenu: TypeContenuQR; contenu: string; isDynamic: boolean } {
+  const typeContenu =
+    input.typeContenu || (detectTypeContenu(input.contenu) as TypeContenuQR);
+  // Un QR dynamique peut contenir une URL, une vCard, du texte, un WiFi, etc.
+  // On valide seulement que le contenu est exploitable pour son type : on ne
+  // le force surtout pas en URL.
+  if (input.type === "dynamique") {
+    return {
+      typeContenu,
+      contenu: preparerContenuDynamique(typeContenu, input.contenu),
+      isDynamic: true,
+    };
+  }
+  return {
+    typeContenu,
+    contenu: input.typeContenu
+      ? encodeQRContent(input.typeContenu, input.contenu)
+      : input.contenu,
+    isDynamic: false,
+  };
+}
+
+/** Réserve `nombre` alias inédits en une requête par tentative. */
+async function reserverAlias(
+  env: AppEnv["Bindings"],
+  nombre: number,
+): Promise<string[]> {
+  const alias = new Set<string>();
+  for (let essai = 0; essai < 5 && alias.size < nombre; essai++) {
+    const candidats = new Set<string>();
+    while (alias.size + candidats.size < nombre) {
+      const candidat = generateShortAlias();
+      if (!alias.has(candidat)) candidats.add(candidat);
+    }
+    const pris = await d1All<{ alias_court: string }>(
+      env,
+      "SELECT alias_court FROM qrcodes WHERE alias_court IN (SELECT value FROM json_each(?))",
+      JSON.stringify([...candidats]),
+    );
+    for (const { alias_court } of pris) candidats.delete(alias_court);
+    for (const candidat of candidats) alias.add(candidat);
+  }
+  if (alias.size < nombre) {
+    throw new HTTPException(500, { message: "Unable to generate unique aliases" });
+  }
+  return [...alias];
+}
+
+/**
+ * Crée jusqu'à 100 QR codes en une seule insertion : tout ou rien.
+ * Les images ne sont pas fabriquées ici (100 rendus PNG dépasseraient les
+ * limites d'un Worker) : `/download` les génère à la demande.
+ */
+export async function createLot(
+  env: AppEnv["Bindings"],
+  userId: string,
+  input: CreateLotInput,
+): Promise<{ data: QRCodeType[]; total: number }> {
+  const idUtilisateur = Number(userId);
+  if (!Number.isFinite(idUtilisateur)) {
+    throw new HTTPException(400, { message: "Invalid user id" });
+  }
+
+  const prets = input.qrcodes.map((qr, index) => {
+    try {
+      return { qr, ...preparerContenu(qr) };
+    } catch (err) {
+      if (err instanceof HTTPException) {
+        throw new HTTPException(err.status, {
+          message: `qrcodes[${index}] : ${err.message}`,
+        });
+      }
+      throw err;
+    }
+  });
+  const alias = await reserverAlias(env, prets.filter((p) => p.isDynamic).length);
+  const now = new Date().toISOString();
+
+  const lignes = prets.map(({ qr, typeContenu, contenu, isDynamic }) => ({
+    public_id: crypto.randomUUID(),
+    nom: qr.nom ?? null,
+    contenu,
+    type_contenu: typeContenu,
+    est_dynamique: isDynamic ? 1 : 0,
+    alias_court: isDynamic ? alias.pop()! : null,
+    parametres: JSON.stringify({ ...DESIGN_DEFAUT, ...qr.design }),
+    date_expiration: qr.dateExpiration
+      ? new Date(qr.dateExpiration).toISOString()
+      : null,
+  }));
+
+  const inserees = await d1All<{ id: number; public_id: string }>(
+    env,
+    `INSERT INTO qrcodes (
+      public_id, id_utilisateur, nom, contenu, type_contenu, est_dynamique,
+      alias_court, parametres, est_actif, date_creation, date_expiration
+    )
+    SELECT value ->> 'public_id', ?, value ->> 'nom', value ->> 'contenu',
+           value ->> 'type_contenu', value ->> 'est_dynamique',
+           value ->> 'alias_court', value ->> 'parametres', 1, ?,
+           value ->> 'date_expiration'
+    FROM json_each(?)
+    RETURNING id, public_id`,
+    idUtilisateur,
+    now,
+    JSON.stringify(lignes),
+  );
+  const ids = new Map(inserees.map((l) => [l.public_id, l.id]));
+
+  const data = await Promise.all(
+    lignes.map((ligne) =>
+      toPublicQR(env, {
+        ...ligne,
+        id: ids.get(ligne.public_id)!,
+        id_utilisateur: idUtilisateur,
+        id_modele: null,
+        id_fiche: null,
+        est_actif: 1,
+        date_creation: now,
+        nombre_scans_total: 0,
+        url_image: null,
+      }),
+    ),
+  );
+  return { data, total: data.length };
+}
+
 export async function createQRCode(
   env: AppEnv["Bindings"],
   userId: string,
@@ -156,30 +308,29 @@ export async function createQRCode(
       throw new HTTPException(400, { message: "Le contenu est requis" });
     }
 
-    typeContenu =
-      (input.typeContenu as TypeContenuQR | undefined) ||
-      (detectTypeContenu(contenu) as TypeContenuQR);
-    encodedContent = input.typeContenu
-      ? encodeQRContent(input.typeContenu, contenu)
-      : contenu;
-    isDynamic = input.type === "dynamique";
-
-    // Un QR dynamique peut contenir une URL, une vCard, du texte, un WiFi, etc.
-    // On valide seulement que le contenu est exploitable pour son type : on ne
-    // le force surtout pas en URL.
-    if (isDynamic) {
-      encodedContent = preparerContenuDynamique(typeContenu, contenu);
-    }
+    ({
+      typeContenu,
+      contenu: encodedContent,
+      isDynamic,
+    } = preparerContenu({ ...input, contenu }));
   }
 
   const parametres: QRCodeType["parametres"] = {
-    taille: 512,
-    correction: "M",
-    cadre: true,
+    ...DESIGN_DEFAUT,
     ...input.design,
   };
 
-  const aliasCourt = isDynamic ? await ensureUniqueAlias(env) : null;
+  const nom = input.nom ?? null;
+  const dateExpiration = input.dateExpiration
+    ? new Date(input.dateExpiration).toISOString()
+    : null;
+
+  let aliasCourt: string | null = null;
+  if (isDynamic) {
+    aliasCourt = input.aliasCourt
+      ? await verifierAliasLibre(env, input.aliasCourt)
+      : await ensureUniqueAlias(env);
+  }
   const baseUrl =
     env.API_BASE_URL?.replace(/\/$/, "") ?? "https://api.free-qrcode.app";
   const qrContent =
@@ -195,8 +346,8 @@ export async function createQRCode(
     `INSERT INTO qrcodes (
       public_id, id_utilisateur, id_modele, id_fiche, contenu, type_contenu,
       est_dynamique, alias_court, parametres, est_actif, date_creation,
-      nombre_scans_total, url_image
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      nombre_scans_total, url_image, nom, date_expiration
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     publicId,
     idUtilisateur,
     idModele,
@@ -210,7 +361,15 @@ export async function createQRCode(
     now,
     0,
     null,
-  );
+    nom,
+    dateExpiration,
+  ).catch((err: unknown) => {
+    // Deux créations simultanées avec le même alias : la contrainte tranche.
+    if (/UNIQUE.*alias_court/i.test(String(err))) {
+      throw new HTTPException(409, { message: ALIAS_PRIS });
+    }
+    throw err;
+  });
 
   if (!qrId) {
     throw new HTTPException(500, { message: "Failed to create QR code" });
@@ -247,7 +406,8 @@ export async function createQRCode(
     parametres: JSON.stringify(parametres),
     est_actif: 1,
     date_creation: now,
-    date_expiration: null,
+    date_expiration: dateExpiration,
+    nom,
     nombre_scans_total: 0,
     url_image: urlImage ?? null,
   });
@@ -283,8 +443,8 @@ export async function listQRCodes(
 
   if (query.search) {
     const search = `%${query.search.trim()}%`;
-    conditions.push("(contenu LIKE ? OR alias_court LIKE ?)");
-    params.push(search, search);
+    conditions.push("(nom LIKE ? OR contenu LIKE ? OR alias_court LIKE ?)");
+    params.push(search, search, search);
   }
 
   const whereClause = conditions.join(" AND ");
@@ -411,6 +571,15 @@ export async function updateQRCode(
     } else {
       updates.contenu = input.contenu;
     }
+  }
+  if (input.nom !== undefined) updates.nom = input.nom;
+  if (input.dateExpiration !== undefined) {
+    if (input.dateExpiration && existing.est_dynamique !== 1) {
+      throw new HTTPException(400, { message: "Seul un QR dynamique peut expirer" });
+    }
+    updates.date_expiration = input.dateExpiration
+      ? new Date(input.dateExpiration).toISOString()
+      : null;
   }
   if (input.estActif !== undefined) updates.est_actif = input.estActif ? 1 : 0;
   if (input.parametres) {

@@ -29,4 +29,5 @@ export function applySeo(seo: SeoMetadata): void {
   document.head.append(template.content);
 
   document.title = seo.title;
+  document.documentElement.lang = seo.langue;
 }

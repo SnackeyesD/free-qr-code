@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
-import { authMiddleware } from "../services/auth.js";
+import { requirePermission } from "../middlewares/api-key-auth.js";
+import { rateLimitMiddleware } from "../middlewares/rate-limit.js";
 import {
   createFiche,
   createFicheModele,
@@ -24,19 +25,23 @@ import type { AppEnv } from "../types/index.js";
 
 export const ficheRoutes = new Hono<AppEnv>();
 
-ficheRoutes.use(
-  "*",
-  authMiddleware as unknown as import("hono").MiddlewareHandler<AppEnv>,
-);
+type AppMiddleware = import("hono").MiddlewareHandler<AppEnv>;
+ficheRoutes.use("*", rateLimitMiddleware as unknown as AppMiddleware);
+
+const canRead = requirePermission("fiches:read") as unknown as AppMiddleware;
+const canCreate = requirePermission("fiches:create") as unknown as AppMiddleware;
+const canUpdate = requirePermission("fiches:update") as unknown as AppMiddleware;
+const canDelete = requirePermission("fiches:delete") as unknown as AppMiddleware;
 
 // Les modèles doivent être déclarés AVANT /:id pour ne pas être capturés.
-ficheRoutes.get("/modeles", async (c) => {
+ficheRoutes.get("/modeles", canRead, async (c) => {
   const userId = c.get("userId") as string;
   return c.json(await listFichesModeles(c.env, userId));
 });
 
 ficheRoutes.post(
   "/modeles",
+  canCreate,
   zValidator("json", createFicheModeleSchema),
   async (c) => {
     const userId = c.get("userId") as string;
@@ -45,13 +50,14 @@ ficheRoutes.post(
   },
 );
 
-ficheRoutes.get("/modeles/:id", async (c) => {
+ficheRoutes.get("/modeles/:id", canRead, async (c) => {
   const userId = c.get("userId") as string;
   return c.json(await getFicheModeleById(c.env, userId, c.req.param("id")));
 });
 
 ficheRoutes.patch(
   "/modeles/:id",
+  canUpdate,
   zValidator("json", updateFicheModeleSchema),
   async (c) => {
     const userId = c.get("userId") as string;
@@ -65,30 +71,31 @@ ficheRoutes.patch(
   },
 );
 
-ficheRoutes.delete("/modeles/:id", async (c) => {
+ficheRoutes.delete("/modeles/:id", canDelete, async (c) => {
   const userId = c.get("userId") as string;
   await deleteFicheModele(c.env, userId, c.req.param("id"));
   return new Response(null, { status: 204 });
 });
 
-ficheRoutes.get("/", zValidator("query", listFichesSchema), async (c) => {
+ficheRoutes.get("/", canRead, zValidator("query", listFichesSchema), async (c) => {
   const userId = c.get("userId") as string;
   return c.json(await listFiches(c.env, userId, c.req.valid("query")));
 });
 
-ficheRoutes.post("/", zValidator("json", createFicheSchema), async (c) => {
+ficheRoutes.post("/", canCreate, zValidator("json", createFicheSchema), async (c) => {
   const userId = c.get("userId") as string;
   const fiche = await createFiche(c.env, userId, c.req.valid("json"));
   return c.json(fiche, 201);
 });
 
-ficheRoutes.get("/:id", async (c) => {
+ficheRoutes.get("/:id", canRead, async (c) => {
   const userId = c.get("userId") as string;
   return c.json(await getFicheById(c.env, userId, c.req.param("id")));
 });
 
 ficheRoutes.patch(
   "/:id",
+  canUpdate,
   zValidator("json", updateFicheSchema),
   async (c) => {
     const userId = c.get("userId") as string;
@@ -102,7 +109,7 @@ ficheRoutes.patch(
   },
 );
 
-ficheRoutes.delete("/:id", async (c) => {
+ficheRoutes.delete("/:id", canDelete, async (c) => {
   const userId = c.get("userId") as string;
   await deleteFiche(c.env, userId, c.req.param("id"));
   return new Response(null, { status: 204 });

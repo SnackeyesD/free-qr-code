@@ -34,22 +34,22 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md space-y-8 rounded-xl bg-white p-8 shadow">
+      <div className="w-full max-w-md space-y-8 rounded-card bg-card p-8 border border-line">
         <div>
-          <h1 className="text-center text-2xl font-bold tracking-tight text-gray-900">
+          <h1 className="text-center font-display text-3xl font-semibold text-ink tracking-[-0.02em]">
             Se connecter
           </h1>
         </div>
 
         {error && (
-          <div className="rounded-md bg-red-50 p-3 text-sm text-red-700" role="alert">
+          <div className="rounded-control bg-danger-soft p-3 text-sm text-danger" role="alert">
             {error}
           </div>
         )}
 
         <form className="space-y-6" onSubmit={handleSubmit(onSubmit)} noValidate>
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="email" className="block text-sm font-medium text-ink">
               Email
             </label>
             <input
@@ -57,19 +57,19 @@ export default function LoginPage() {
               type="email"
               autoComplete="email"
               {...register('email')}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+              className="mt-1 block w-full rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
               aria-invalid={errors.email ? 'true' : 'false'}
               aria-describedby={errors.email ? 'email-error' : undefined}
             />
             {errors.email && (
-              <p id="email-error" className="mt-1 text-sm text-red-600">
+              <p id="email-error" className="mt-1 text-sm text-danger">
                 {errors.email.message}
               </p>
             )}
           </div>
 
           <div>
-            <label htmlFor="motDePasse" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="motDePasse" className="block text-sm font-medium text-ink">
               Mot de passe
             </label>
             <input
@@ -77,12 +77,12 @@ export default function LoginPage() {
               type="password"
               autoComplete="current-password"
               {...register('motDePasse')}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+              className="mt-1 block w-full rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
               aria-invalid={errors.motDePasse ? 'true' : 'false'}
               aria-describedby={errors.motDePasse ? 'password-error' : undefined}
             />
             {errors.motDePasse && (
-              <p id="password-error" className="mt-1 text-sm text-red-600">
+              <p id="password-error" className="mt-1 text-sm text-danger">
                 {errors.motDePasse.message}
               </p>
             )}
@@ -90,10 +90,10 @@ export default function LoginPage() {
 
           <div className="flex items-center justify-between text-sm">
             <label className="flex items-center gap-2">
-              <input type="checkbox" className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" />
+              <input type="checkbox" className="rounded border-ink-mute text-signal-deep" />
               Se souvenir de moi
             </label>
-            <Link to="/forgot-password" className="font-medium text-indigo-600 hover:text-indigo-500">
+            <Link to="/forgot-password" className="font-medium text-signal-deep hover:text-ink">
               Mot de passe oublié ?
             </Link>
           </div>
@@ -101,15 +101,15 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="flex w-full justify-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50"
+            className="btn btn-primary w-full"
           >
             {isSubmitting ? 'Connexion…' : 'Connexion'}
           </button>
         </form>
 
-        <p className="text-center text-sm text-gray-600">
+        <p className="text-center text-sm text-ink-soft">
           Pas encore de compte ?{' '}
-          <Link to="/register" className="font-medium text-indigo-600 hover:text-indigo-500">
+          <Link to="/register" className="font-medium text-signal-deep hover:text-ink">
             S'inscrire
           </Link>
         </p>

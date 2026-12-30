@@ -24,7 +24,7 @@ export interface AppEnv {
     JWT_REFRESH_SALT?: string;
     API_BASE_URL: string;
     CORS_ORIGINS: string;
-    FRONTEND_URL: String;
+    FRONTEND_URL: string;
     EMAIL_WORKER_URL?: string;
     EMAIL_WORKER?: Fetcher;
     EMAIL_API_KEY?: string;

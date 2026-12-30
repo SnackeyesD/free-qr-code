@@ -1,8 +1,13 @@
+import { equivalents, langueDuChemin, type Langue } from '@/i18n/langue';
+
 export const SITE_URL = 'https://free-qr-code-saas.getcongo.com';
 export const SITE_NAME = 'Free QR Code';
 export const GITHUB_URL = 'https://github.com/SnackeyesD/free-qr-code';
 export const GITHUB_NEW_ISSUE_URL = `${GITHUB_URL}/issues/new`;
-export const OG_IMAGE_URL = `${SITE_URL}/og-image.png`;
+export const OG_IMAGE_URL: Record<Langue, string> = {
+  fr: `${SITE_URL}/og-image.png`,
+  en: `${SITE_URL}/og-image-en.png`,
+};
 
 export interface SeoMetadata {
   title: string;
@@ -10,6 +15,9 @@ export interface SeoMetadata {
   /** URL absolue canonique ; null pour les pages non indexables. */
   canonical: string | null;
   robots: string;
+  langue: Langue;
+  /** Adresses absolues de la même page par langue, pour les balises hreflang. */
+  alternatives?: Record<Langue, string>;
   jsonLd?: Record<string, unknown>;
 }
 
@@ -18,6 +26,9 @@ const NOINDEX_ROBOTS = 'noindex,nofollow';
 
 export const HOME_DESCRIPTION =
   'Créez un QR code gratuitement, personnalisez son design et modifiez sa destination sans réimprimer. Suivez chaque scan en temps réel.';
+
+const HOME_DESCRIPTION_EN =
+  'Create a free QR code, style it, and change its destination without reprinting. Track every scan. No credit card, open source.';
 
 const HOME_JSON_LD: Record<string, unknown> = {
   '@context': 'https://schema.org',
@@ -43,17 +54,35 @@ const HOME_JSON_LD: Record<string, unknown> = {
   ],
 };
 
+const HOME_JSON_LD_EN: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  '@id': `${SITE_URL}/en#application`,
+  name: SITE_NAME,
+  url: `${SITE_URL}/en`,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Web',
+  inLanguage: 'en',
+  isAccessibleForFree: true,
+  description: HOME_DESCRIPTION_EN,
+};
+
+const absolue = (path: string) => (path === '/' ? `${SITE_URL}/` : `${SITE_URL}${path}`);
+
 function publicPage(
   path: string,
   title: string,
   description: string,
   jsonLd?: Record<string, unknown>,
 ): SeoMetadata {
+  const adresses = equivalents(path);
   return {
     title,
     description,
-    canonical: path === '/' ? `${SITE_URL}/` : `${SITE_URL}${path}`,
+    canonical: absolue(path),
     robots: INDEX_ROBOTS,
+    langue: langueDuChemin(path),
+    alternatives: adresses ? { fr: absolue(adresses.fr), en: absolue(adresses.en) } : undefined,
     jsonLd,
   };
 }
@@ -75,6 +104,11 @@ const PUBLIC_PAGES: Record<string, SeoMetadata> = {
     'Tarifs : gratuit pour le grand public, entretien | Free QR Code',
     'Free QR Code est gratuit pour le grand public, sans carte bancaire. Les entreprises bénéficient d’un entretien dédié pour leurs besoins.',
   ),
+  '/docs/api': publicPage(
+    '/docs/api',
+    'API QR code : documentation et exemples | Free QR Code',
+    'Créez et modifiez des QR codes dynamiques depuis votre code : démarrage en trois étapes, clés à permissions, exemples curl et fichier OpenAPI.',
+  ),
   '/legal/privacy': publicPage(
     '/legal/privacy',
     'Politique de confidentialité | Free QR Code',
@@ -85,6 +119,37 @@ const PUBLIC_PAGES: Record<string, SeoMetadata> = {
     'Conditions d’utilisation | Free QR Code',
     'Conditions d’utilisation de Free QR Code : service gratuit, compte utilisateur, usages acceptables, responsabilité et droit applicable.',
   ),
+  '/en': publicPage(
+    '/en',
+    'Free QR Code Generator: Edit After Printing | Free QR Code',
+    HOME_DESCRIPTION_EN,
+    HOME_JSON_LD_EN,
+  ),
+  '/en/features': publicPage(
+    '/en/features',
+    'Dynamic and Static QR Code Features | Free QR Code',
+    '9 content types, custom design, PNG, SVG and PDF exports, hosted pages, scan statistics and an API: see what Free QR Code can do.',
+  ),
+  '/en/pricing': publicPage(
+    '/en/pricing',
+    'Pricing: Free Dynamic QR Codes | Free QR Code',
+    'Free QR Code is free for individuals, with no credit card: dynamic QR codes, statistics and API included. Businesses can talk to us.',
+  ),
+  '/en/docs/api': publicPage(
+    '/en/docs/api',
+    'QR Code API: Documentation and Examples | Free QR Code',
+    'Create and edit dynamic QR codes from your own code: three-step quick start, scoped API keys, curl examples and an OpenAPI file.',
+  ),
+  '/en/legal/privacy': publicPage(
+    '/en/legal/privacy',
+    'Privacy Policy | Free QR Code',
+    'How Free QR Code collects, uses and protects your data: account, QR codes, anonymized statistics and GDPR rights.',
+  ),
+  '/en/legal/terms': publicPage(
+    '/en/legal/terms',
+    'Terms of Use | Free QR Code',
+    'Terms of use for Free QR Code: free service, user account, acceptable use, liability and governing law.',
+  ),
 };
 
 const NOT_FOUND: SeoMetadata = {
@@ -93,6 +158,15 @@ const NOT_FOUND: SeoMetadata = {
     'La page demandée n’existe pas ou a été déplacée. Retrouvez le générateur de QR codes gratuits sur la page d’accueil.',
   canonical: null,
   robots: 'noindex,follow',
+  langue: 'fr',
+};
+
+const NOT_FOUND_EN: SeoMetadata = {
+  title: 'Page not found | Free QR Code',
+  description: 'This page doesn’t exist or has moved. Find the free QR code generator on the home page.',
+  canonical: null,
+  robots: 'noindex,follow',
+  langue: 'en',
 };
 
 const PRIVATE_PAGES: Array<{ prefix: string; title: string; description: string }> = [
@@ -162,6 +236,7 @@ export function getSeoForPath(pathname: string): SeoMetadata {
       description: privateMeta.description,
       canonical: null,
       robots: NOINDEX_ROBOTS,
+      langue: 'fr',
     };
   }
 
@@ -171,10 +246,11 @@ export function getSeoForPath(pathname: string): SeoMetadata {
       description: 'Page d’erreur de Free QR Code.',
       canonical: null,
       robots: NOINDEX_ROBOTS,
+      langue: 'fr',
     };
   }
 
-  return NOT_FOUND;
+  return langueDuChemin(path) === 'en' ? NOT_FOUND_EN : NOT_FOUND;
 }
 
 export function isIndexablePublicPath(pathname: string): boolean {

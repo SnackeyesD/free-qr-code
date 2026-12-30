@@ -1,23 +1,87 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://free-qr-code-saas.getcongo.com/</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://free-qr-code-saas.getcongo.com/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://free-qr-code-saas.getcongo.com/en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://free-qr-code-saas.getcongo.com/en" />
   </url>
   <url>
     <loc>https://free-qr-code-saas.getcongo.com/features</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://free-qr-code-saas.getcongo.com/features" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://free-qr-code-saas.getcongo.com/en/features" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://free-qr-code-saas.getcongo.com/en/features" />
   </url>
   <url>
     <loc>https://free-qr-code-saas.getcongo.com/pricing</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://free-qr-code-saas.getcongo.com/pricing" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://free-qr-code-saas.getcongo.com/en/pricing" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://free-qr-code-saas.getcongo.com/en/pricing" />
+  </url>
+  <url>
+    <loc>https://free-qr-code-saas.getcongo.com/docs/api</loc>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://free-qr-code-saas.getcongo.com/docs/api" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://free-qr-code-saas.getcongo.com/en/docs/api" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://free-qr-code-saas.getcongo.com/en/docs/api" />
   </url>
   <url>
     <loc>https://free-qr-code-saas.getcongo.com/legal/privacy</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://free-qr-code-saas.getcongo.com/legal/privacy" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://free-qr-code-saas.getcongo.com/en/legal/privacy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://free-qr-code-saas.getcongo.com/en/legal/privacy" />
   </url>
   <url>
     <loc>https://free-qr-code-saas.getcongo.com/legal/terms</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://free-qr-code-saas.getcongo.com/legal/terms" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://free-qr-code-saas.getcongo.com/en/legal/terms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://free-qr-code-saas.getcongo.com/en/legal/terms" />
+  </url>
+  <url>
+    <loc>https://free-qr-code-saas.getcongo.com/en</loc>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://free-qr-code-saas.getcongo.com/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://free-qr-code-saas.getcongo.com/en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://free-qr-code-saas.getcongo.com/en" />
+  </url>
+  <url>
+    <loc>https://free-qr-code-saas.getcongo.com/en/features</loc>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://free-qr-code-saas.getcongo.com/features" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://free-qr-code-saas.getcongo.com/en/features" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://free-qr-code-saas.getcongo.com/en/features" />
+  </url>
+  <url>
+    <loc>https://free-qr-code-saas.getcongo.com/en/pricing</loc>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://free-qr-code-saas.getcongo.com/pricing" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://free-qr-code-saas.getcongo.com/en/pricing" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://free-qr-code-saas.getcongo.com/en/pricing" />
+  </url>
+  <url>
+    <loc>https://free-qr-code-saas.getcongo.com/en/docs/api</loc>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://free-qr-code-saas.getcongo.com/docs/api" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://free-qr-code-saas.getcongo.com/en/docs/api" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://free-qr-code-saas.getcongo.com/en/docs/api" />
+  </url>
+  <url>
+    <loc>https://free-qr-code-saas.getcongo.com/en/legal/privacy</loc>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://free-qr-code-saas.getcongo.com/legal/privacy" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://free-qr-code-saas.getcongo.com/en/legal/privacy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://free-qr-code-saas.getcongo.com/en/legal/privacy" />
+  </url>
+  <url>
+    <loc>https://free-qr-code-saas.getcongo.com/en/legal/terms</loc>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://free-qr-code-saas.getcongo.com/legal/terms" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://free-qr-code-saas.getcongo.com/en/legal/terms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://free-qr-code-saas.getcongo.com/en/legal/terms" />
   </url>
 </urlset>

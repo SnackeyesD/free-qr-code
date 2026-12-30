@@ -303,6 +303,29 @@ function extractPlainTextFromHtml(html: string): string {
   return html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
+const LIEN_CAMPAGNE = /href\s*=\s*["'](https?:\/\/[^"']+)["']/gi;
+
+/**
+ * Vrai si l'URL figure dans la campagne du jeton. Sans ce contrôle,
+ * `/tracking/click` redirigerait vers n'importe quelle adresse (hameçonnage).
+ */
+export async function estLienDeCampagne(
+  env: AppEnv['Bindings'],
+  token: string,
+  url: string
+): Promise<boolean> {
+  const meta = await decodeTrackingToken(env, token);
+  if (!meta) return false;
+  const campagne = await d1First<{ contenu: string }>(
+    env,
+    'SELECT contenu FROM campagnes_emails WHERE id = ?',
+    meta.campaignId
+  );
+  if (!campagne) return false;
+  const liens = sanitizeHtmlForCampaign(campagne.contenu).matchAll(LIEN_CAMPAGNE);
+  return [...liens].some(([, lien]) => lien === url);
+}
+
 export function injectTrackingLinks(
   html: string,
   baseUrl: string,
@@ -310,7 +333,7 @@ export function injectTrackingLinks(
   unsubscribeUrl: string
 ): string {
   const tracked = html.replace(
-    /href\s*=\s*["'](https?:\/\/[^"']+)["']/gi,
+    LIEN_CAMPAGNE,
     (match, url: string) =>
       `href="${baseUrl}/tracking/click?t=${encodeURIComponent(token)}\u0026u=${encodeURIComponent(url)}"`
   );

@@ -51,9 +51,9 @@ export default function RegisterPage() {
   if (success) {
     return (
       <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center px-4">
-        <div className="w-full max-w-md rounded-xl bg-white p-8 shadow text-center">
-          <h1 className="text-2xl font-bold text-gray-900">Compte créé !</h1>
-          <p className="mt-2 text-gray-600">
+        <div className="w-full max-w-md rounded-card bg-card p-8 text-center border border-line">
+          <h1 className="font-display text-3xl font-semibold text-ink tracking-[-0.02em]">Compte créé !</h1>
+          <p className="mt-2 text-ink-soft">
             Un email de confirmation vous a été envoyé. Vous allez être redirigé vers la page de connexion.
           </p>
         </div>
@@ -63,22 +63,22 @@ export default function RegisterPage() {
 
   return (
     <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md space-y-8 rounded-xl bg-white p-8 shadow">
+      <div className="w-full max-w-md space-y-8 rounded-card bg-card p-8 border border-line">
         <div>
-          <h1 className="text-center text-2xl font-bold tracking-tight text-gray-900">
+          <h1 className="text-center font-display text-3xl font-semibold text-ink tracking-[-0.02em]">
             Créer un compte gratuit
           </h1>
         </div>
 
         {error && (
-          <div className="rounded-md bg-red-50 p-3 text-sm text-red-700" role="alert">
+          <div className="rounded-control bg-danger-soft p-3 text-sm text-danger" role="alert">
             {error}
           </div>
         )}
 
         <form className="space-y-6" onSubmit={handleSubmit(onSubmit)} noValidate>
           <div>
-            <label htmlFor="nom" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="nom" className="block text-sm font-medium text-ink">
               Nom
             </label>
             <input
@@ -86,19 +86,19 @@ export default function RegisterPage() {
               type="text"
               autoComplete="name"
               {...register('nom')}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+              className="mt-1 block w-full rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
               aria-invalid={errors.nom ? 'true' : 'false'}
               aria-describedby={errors.nom ? 'nom-error' : undefined}
             />
             {errors.nom && (
-              <p id="nom-error" className="mt-1 text-sm text-red-600">
+              <p id="nom-error" className="mt-1 text-sm text-danger">
                 {errors.nom.message}
               </p>
             )}
           </div>
 
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="email" className="block text-sm font-medium text-ink">
               Email
             </label>
             <input
@@ -106,19 +106,19 @@ export default function RegisterPage() {
               type="email"
               autoComplete="email"
               {...register('email')}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+              className="mt-1 block w-full rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
               aria-invalid={errors.email ? 'true' : 'false'}
               aria-describedby={errors.email ? 'email-error' : undefined}
             />
             {errors.email && (
-              <p id="email-error" className="mt-1 text-sm text-red-600">
+              <p id="email-error" className="mt-1 text-sm text-danger">
                 {errors.email.message}
               </p>
             )}
           </div>
 
           <div>
-            <label htmlFor="motDePasse" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="motDePasse" className="block text-sm font-medium text-ink">
               Mot de passe
             </label>
             <input
@@ -126,19 +126,19 @@ export default function RegisterPage() {
               type="password"
               autoComplete="new-password"
               {...register('motDePasse')}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+              className="mt-1 block w-full rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
               aria-invalid={errors.motDePasse ? 'true' : 'false'}
               aria-describedby={errors.motDePasse ? 'password-error' : undefined}
             />
             {errors.motDePasse && (
-              <p id="password-error" className="mt-1 text-sm text-red-600">
+              <p id="password-error" className="mt-1 text-sm text-danger">
                 {errors.motDePasse.message}
               </p>
             )}
           </div>
 
           <div>
-            <label htmlFor="confirmation" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="confirmation" className="block text-sm font-medium text-ink">
               Confirmation du mot de passe
             </label>
             <input
@@ -146,12 +146,12 @@ export default function RegisterPage() {
               type="password"
               autoComplete="new-password"
               {...register('confirmation')}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+              className="mt-1 block w-full rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
               aria-invalid={errors.confirmation ? 'true' : 'false'}
               aria-describedby={errors.confirmation ? 'confirmation-error' : undefined}
             />
             {errors.confirmation && (
-              <p id="confirmation-error" className="mt-1 text-sm text-red-600">
+              <p id="confirmation-error" className="mt-1 text-sm text-danger">
                 {errors.confirmation.message}
               </p>
             )}
@@ -162,9 +162,9 @@ export default function RegisterPage() {
               id="consentementMarketing"
               type="checkbox"
               {...register('consentementMarketing')}
-              className="mt-1 h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+              className="mt-1 h-4 w-4 rounded border-ink-mute text-signal-deep"
             />
-            <label htmlFor="consentementMarketing" className="text-sm text-gray-700">
+            <label htmlFor="consentementMarketing" className="text-sm text-ink">
               J'accepte de recevoir les emails marketing (optionnel — vous pouvez changer d'avis à tout moment dans les paramètres)
             </label>
           </div>
@@ -172,15 +172,15 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="flex w-full justify-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50"
+            className="btn btn-primary w-full"
           >
             {isSubmitting ? 'Inscription…' : "S'inscrire"}
           </button>
         </form>
 
-        <p className="text-center text-sm text-gray-600">
+        <p className="text-center text-sm text-ink-soft">
           Déjà un compte ?{' '}
-          <Link to="/login" className="font-medium text-indigo-600 hover:text-indigo-500">
+          <Link to="/login" className="font-medium text-signal-deep hover:text-ink">
             Se connecter
           </Link>
         </p>

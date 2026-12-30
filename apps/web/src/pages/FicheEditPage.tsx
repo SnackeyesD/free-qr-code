@@ -264,7 +264,7 @@ export default function FicheEditPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <p className="text-gray-600">Chargement…</p>
+        <p className="text-ink-soft">Chargement…</p>
       </div>
     );
   }
@@ -272,12 +272,12 @@ export default function FicheEditPage() {
   if (id && !fiche && error) {
     return (
       <div className="space-y-4">
-        <div className="rounded-md bg-red-50 p-4 text-sm text-red-700" role="alert">
+        <div className="rounded-control bg-danger-soft p-4 text-sm text-danger" role="alert">
           {error}
         </div>
         <Link
           to="/dashboard/fiches"
-          className="inline-flex rounded-md bg-gray-100 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200"
+          className="inline-flex rounded-control bg-paper-deep px-3 py-2 text-sm font-semibold text-ink hover:bg-line"
         >
           Retour aux fiches
         </Link>
@@ -291,15 +291,15 @@ export default function FicheEditPage() {
         <div>
           <Link
             to="/dashboard/fiches"
-            className="text-sm font-medium text-indigo-700 hover:text-indigo-900"
+            className="text-sm font-medium text-signal-deep hover:text-ink"
           >
             ← Mes fiches
           </Link>
-          <h2 className="mt-1 text-2xl font-bold text-gray-900">
+          <h2 className="mt-1 font-display text-3xl font-semibold text-ink tracking-[-0.02em]">
             {isNew ? 'Nouvelle fiche' : 'Modifier la fiche'}
           </h2>
           {fiche && (
-            <p className="mt-1 text-sm text-gray-600">
+            <p className="mt-1 text-sm text-ink-soft">
               {fiche.estActive ? 'Active' : 'Archivée'} · révision {fiche.version} ·{' '}
               {nombreChamps(fiche.schema)} champ
               {nombreChamps(fiche.schema) !== 1 ? 's' : ''}
@@ -312,7 +312,7 @@ export default function FicheEditPage() {
             type="submit"
             form="fiche-form"
             disabled={isSaving}
-            className="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:bg-gray-300"
+            className="rounded-control bg-signal px-3 py-2 text-sm font-semibold text-white hover:bg-signal-deep disabled:bg-ink-mute"
           >
             {isSaving ? 'Enregistrement…' : 'Enregistrer'}
           </button>
@@ -323,7 +323,7 @@ export default function FicheEditPage() {
                 type="button"
                 onClick={() => void creerQr()}
                 disabled={isCreatingQr || isSaving || !fiche.estActive}
-                className="rounded-md bg-indigo-100 px-3 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-200 disabled:bg-gray-100 disabled:text-gray-400"
+                className="rounded-control bg-paper-deep px-3 py-2 text-sm font-semibold text-signal-deep hover:bg-line disabled:bg-paper-deep disabled:text-ink-soft"
                 title={
                   fiche.estActive
                     ? 'Enregistre la fiche puis crée un QR dynamique'
@@ -336,7 +336,7 @@ export default function FicheEditPage() {
                 href={`/d/${fiche.id}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-md bg-gray-100 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200"
+                className="rounded-control bg-paper-deep px-3 py-2 text-sm font-semibold text-ink hover:bg-line"
               >
                 Page publique
               </a>
@@ -344,7 +344,7 @@ export default function FicheEditPage() {
                 type="button"
                 onClick={() => void basculerArchive()}
                 disabled={isSaving}
-                className="rounded-md bg-gray-100 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 disabled:opacity-50"
+                className="rounded-control bg-paper-deep px-3 py-2 text-sm font-semibold text-ink hover:bg-line disabled:opacity-50"
               >
                 {fiche.estActive ? 'Archiver' : 'Réactiver'}
               </button>
@@ -352,7 +352,7 @@ export default function FicheEditPage() {
                 type="button"
                 onClick={() => void supprimer()}
                 disabled={isDeleting}
-                className="rounded-md bg-red-50 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"
+                className="rounded-control bg-danger-soft px-3 py-2 text-sm font-semibold text-danger hover:bg-danger/20 disabled:opacity-50"
               >
                 {isDeleting ? 'Suppression…' : 'Supprimer'}
               </button>
@@ -362,17 +362,17 @@ export default function FicheEditPage() {
       </div>
 
       {error && (
-        <div className="rounded-md bg-red-50 p-3 text-sm text-red-700" role="alert">
+        <div className="rounded-control bg-danger-soft p-3 text-sm text-danger" role="alert">
           {error}
         </div>
       )}
       {notice && (
-        <div className="rounded-md bg-green-50 p-3 text-sm text-green-700" role="status">
+        <div className="rounded-control bg-valid-soft p-3 text-sm text-valid" role="status">
           {notice}
         </div>
       )}
       {schemaError && (
-        <div className="rounded-md bg-amber-50 p-3 text-sm text-amber-800" role="alert">
+        <div className="rounded-control bg-warn-soft p-3 text-sm text-warn" role="alert">
           {schemaError}
         </div>
       )}
@@ -380,15 +380,15 @@ export default function FicheEditPage() {
       <form id="fiche-form" onSubmit={handleSubmit} className="space-y-6">
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="space-y-6 lg:col-span-2">
-            <section className="space-y-4 rounded-lg bg-white p-6 shadow-sm">
-              <h3 className="text-sm font-semibold text-gray-900">Informations</h3>
+            <section className="space-y-4 rounded-card bg-card p-6 border border-line">
+              <h3 className="text-sm font-semibold text-ink">Informations</h3>
 
               <div>
                 <label
                   htmlFor="fiche-titre"
-                  className="block text-sm font-medium text-gray-700"
+                  className="block text-sm font-medium text-ink"
                 >
-                  Titre de la fiche <span className="text-red-500">*</span>
+                  Titre de la fiche <span className="text-danger">*</span>
                 </label>
                 <input
                   id="fiche-titre"
@@ -397,14 +397,14 @@ export default function FicheEditPage() {
                   maxLength={120}
                   onChange={(event) => setTitre(event.target.value)}
                   placeholder="Ex. Fiche contact — Gloire Messia SAYI"
-                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+                  className="mt-1 block w-full rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="fiche-nature"
-                  className="block text-sm font-medium text-gray-700"
+                  className="block text-sm font-medium text-ink"
                 >
                   Présentation
                 </label>
@@ -414,12 +414,12 @@ export default function FicheEditPage() {
                   onChange={(event) =>
                     changerNature(event.target.value as NatureFiche)
                   }
-                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+                  className="mt-1 block w-full rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
                 >
                   <option value="document">Document</option>
                   <option value="carte">Carte de visite</option>
                 </select>
-                <p className="mt-1 text-xs text-gray-500">
+                <p className="mt-1 text-xs text-ink-soft">
                   {schema.nature === 'carte'
                     ? "La page publique affiche une carte de visite et propose « Ajouter à mes contacts » (fichier vCard)."
                     : 'La page publique affiche les champs sous forme de document structuré.'}
@@ -427,15 +427,15 @@ export default function FicheEditPage() {
               </div>
 
               {schema.nature === 'carte' && schema.champs.length === 0 && (
-                <div className="rounded-md border border-indigo-100 bg-indigo-50 p-4">
-                  <p className="text-sm text-indigo-900">
+                <div className="rounded-control border border-ink bg-paper-deep p-4">
+                  <p className="text-sm text-ink">
                     Partez des champs standards d'une carte de visite : prénom,
                     nom, organisation, téléphone, email, site, adresse et note.
                   </p>
                   <button
                     type="button"
                     onClick={appliquerChampsCarte}
-                    className="mt-3 rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
+                    className="mt-3 rounded-control bg-signal px-3 py-2 text-sm font-semibold text-white hover:bg-signal-deep"
                   >
                     Ajouter les champs de carte de visite
                   </button>
@@ -446,7 +446,7 @@ export default function FicheEditPage() {
                 <div>
                   <label
                     htmlFor="fiche-modele"
-                    className="block text-sm font-medium text-gray-700"
+                    className="block text-sm font-medium text-ink"
                   >
                     Partir d'un modèle (facultatif)
                   </label>
@@ -454,7 +454,7 @@ export default function FicheEditPage() {
                     id="fiche-modele"
                     value={modeleId}
                     onChange={(event) => void choisirModele(event.target.value)}
-                    className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+                    className="mt-1 block w-full rounded-control border border-ink-mute px-3 py-2 text-sm focus:border-signal-deep"
                   >
                     <option value="">Schéma vierge</option>
                     {modeles.map((modele) => (
@@ -463,7 +463,7 @@ export default function FicheEditPage() {
                       </option>
                     ))}
                   </select>
-                  <p className="mt-1 text-xs text-gray-500">
+                  <p className="mt-1 text-xs text-ink-soft">
                     Le schéma du modèle est copié dans cette fiche : les modifications
                     ultérieures du modèle ne l'altèrent pas.
                   </p>
@@ -471,7 +471,7 @@ export default function FicheEditPage() {
               )}
 
               {fiche && (
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-ink-soft">
                   Créée le{' '}
                   {new Date(fiche.dateCreation).toLocaleDateString('fr-FR', {
                     day: '2-digit',
@@ -483,14 +483,14 @@ export default function FicheEditPage() {
               )}
             </section>
 
-            <section className="rounded-lg bg-white p-6 shadow-sm">
+            <section className="rounded-card bg-card p-6 border border-line">
               <FicheBuilder schema={schema} onChange={handleSchemaChange} disabled={isSaving} />
               {schema.champs.length > 0 && (
-                <div className="mt-4 border-t border-gray-100 pt-4">
+                <div className="mt-4 border-t border-line pt-4">
                   <button
                     type="button"
                     onClick={() => void enregistrerCommeModele()}
-                    className="text-xs font-semibold text-indigo-700 hover:text-indigo-900"
+                    className="text-xs font-semibold text-signal-deep hover:text-ink"
                   >
                     Enregistrer ce schéma comme modèle réutilisable
                   </button>
@@ -498,9 +498,9 @@ export default function FicheEditPage() {
               )}
             </section>
 
-            <section className="rounded-lg bg-white p-6 shadow-sm">
-              <h3 className="text-sm font-semibold text-gray-900">Valeurs</h3>
-              <p className="mt-1 text-xs text-gray-500">
+            <section className="rounded-card bg-card p-6 border border-line">
+              <h3 className="text-sm font-semibold text-ink">Valeurs</h3>
+              <p className="mt-1 text-xs text-ink-soft">
                 Les champs facultatifs laissés vides ne seront pas affichés.
               </p>
               <div className="mt-4">
@@ -516,8 +516,8 @@ export default function FicheEditPage() {
 
           <aside className="lg:col-span-1">
             <div className="lg:sticky lg:top-6">
-              <h3 className="text-sm font-semibold text-gray-900">Aperçu</h3>
-              <p className="mt-1 text-xs text-gray-500">
+              <h3 className="text-sm font-semibold text-ink">Aperçu</h3>
+              <p className="mt-1 text-xs text-ink-soft">
                 Rendu identique à la page publique.
               </p>
               <div className="mt-3">
@@ -534,14 +534,14 @@ export default function FicheEditPage() {
         <div className="flex flex-wrap items-center justify-end gap-2">
           <Link
             to="/dashboard/fiches"
-            className="rounded-md bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200"
+            className="rounded-control bg-paper-deep px-4 py-2 text-sm font-semibold text-ink hover:bg-line"
           >
             Annuler
           </Link>
           <button
             type="submit"
             disabled={isSaving}
-            className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:bg-gray-300"
+            className="rounded-control bg-signal px-4 py-2 text-sm font-semibold text-white hover:bg-signal-deep disabled:bg-ink-mute"
           >
             {isSaving ? 'Enregistrement…' : 'Enregistrer la fiche'}
           </button>

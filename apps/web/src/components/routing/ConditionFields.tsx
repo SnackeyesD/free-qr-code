@@ -178,8 +178,8 @@ export function ConditionFields({ value, onChange }: ConditionFieldsProps) {
             onClick={() => basculer(cle)}
             className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
               actives[cle]
-                ? 'bg-indigo-600 text-white'
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                ? 'bg-signal text-white'
+                : 'bg-paper-deep text-ink hover:bg-line'
             }`}
             aria-pressed={actives[cle]}
           >
@@ -191,7 +191,7 @@ export function ConditionFields({ value, onChange }: ConditionFieldsProps) {
 
       {actives.langues && (
         <label className="block">
-          <span className="text-xs font-medium text-gray-600">
+          <span className="text-xs font-medium text-ink-soft">
             Langues (codes à 2 lettres, séparés par une virgule)
           </span>
           <input
@@ -204,14 +204,14 @@ export function ConditionFields({ value, onChange }: ConditionFieldsProps) {
               })
             }
             placeholder="fr, en"
-            className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-control border border-ink-mute px-3 py-2 text-sm"
           />
         </label>
       )}
 
       {actives.pays && (
         <label className="block">
-          <span className="text-xs font-medium text-gray-600">
+          <span className="text-xs font-medium text-ink-soft">
             Pays (codes ISO à 2 lettres, séparés par une virgule)
           </span>
           <input
@@ -224,14 +224,14 @@ export function ConditionFields({ value, onChange }: ConditionFieldsProps) {
               })
             }
             placeholder="CG, FR"
-            className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-control border border-ink-mute px-3 py-2 text-sm"
           />
         </label>
       )}
 
       {actives.villes && (
         <label className="block">
-          <span className="text-xs font-medium text-gray-600">
+          <span className="text-xs font-medium text-ink-soft">
             Villes estimées par l'opérateur (séparées par une virgule)
           </span>
           <input
@@ -244,9 +244,9 @@ export function ConditionFields({ value, onChange }: ConditionFieldsProps) {
               })
             }
             placeholder="Brazzaville, Pointe-Noire"
-            className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-control border border-ink-mute px-3 py-2 text-sm"
           />
-          <span className="mt-1 block text-[11px] text-amber-700">
+          <span className="mt-1 block text-xs text-warn">
             La ville vient du réseau (best-effort) : souvent absente ou imprécise en Afrique
             centrale. Privilégie le pays.
           </span>
@@ -255,7 +255,7 @@ export function ConditionFields({ value, onChange }: ConditionFieldsProps) {
 
       {actives.jours && (
         <div>
-          <span className="text-xs font-medium text-gray-600">Jours</span>
+          <span className="text-xs font-medium text-ink-soft">Jours</span>
           <div className="mt-1 flex flex-wrap gap-1">
             {JOURS.map((jour, index) => {
               const selectionne = (value.jours ?? []).includes(jour.valeur);
@@ -265,10 +265,10 @@ export function ConditionFields({ value, onChange }: ConditionFieldsProps) {
                   type="button"
                   onClick={() => majJours(jour.valeur)}
                   aria-pressed={selectionne}
-                  className={`h-8 w-8 rounded-md text-xs font-semibold ${
+                  className={`h-8 w-8 rounded-control text-xs font-semibold ${
                     selectionne
-                      ? 'bg-indigo-600 text-white'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                      ? 'bg-signal text-white'
+                      : 'bg-paper-deep text-ink hover:bg-line'
                   }`}
                 >
                   {jour.libelle}
@@ -282,21 +282,21 @@ export function ConditionFields({ value, onChange }: ConditionFieldsProps) {
       {actives.heure && (
         <div className="grid grid-cols-2 gap-3">
           <label className="block">
-            <span className="text-xs font-medium text-gray-600">À partir de</span>
+            <span className="text-xs font-medium text-ink-soft">À partir de</span>
             <input
               type="time"
               value={value.heureMin ?? '12:00'}
               onChange={(e) => onChange({ ...value, heureMin: e.target.value })}
-              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-control border border-ink-mute px-3 py-2 text-sm"
             />
           </label>
           <label className="block">
-            <span className="text-xs font-medium text-gray-600">Jusqu'à</span>
+            <span className="text-xs font-medium text-ink-soft">Jusqu'à</span>
             <input
               type="time"
               value={value.heureMax ?? '14:00'}
               onChange={(e) => onChange({ ...value, heureMax: e.target.value })}
-              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-control border border-ink-mute px-3 py-2 text-sm"
             />
           </label>
         </div>
@@ -305,7 +305,7 @@ export function ConditionFields({ value, onChange }: ConditionFieldsProps) {
       {actives.dates && (
         <div className="grid grid-cols-2 gap-3">
           <label className="block">
-            <span className="text-xs font-medium text-gray-600">Du</span>
+            <span className="text-xs font-medium text-ink-soft">Du</span>
             <input
               type="datetime-local"
               value={versInputLocal(value.dates?.debut ?? '')}
@@ -320,11 +320,11 @@ export function ConditionFields({ value, onChange }: ConditionFieldsProps) {
                   },
                 });
               }}
-              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-control border border-ink-mute px-3 py-2 text-sm"
             />
           </label>
           <label className="block">
-            <span className="text-xs font-medium text-gray-600">Au</span>
+            <span className="text-xs font-medium text-ink-soft">Au</span>
             <input
               type="datetime-local"
               value={versInputLocal(value.dates?.fin ?? '')}
@@ -339,7 +339,7 @@ export function ConditionFields({ value, onChange }: ConditionFieldsProps) {
                   },
                 });
               }}
-              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-control border border-ink-mute px-3 py-2 text-sm"
             />
           </label>
         </div>
@@ -347,7 +347,7 @@ export function ConditionFields({ value, onChange }: ConditionFieldsProps) {
 
       {actives.appareil && (
         <div>
-          <span className="text-xs font-medium text-gray-600">Appareils</span>
+          <span className="text-xs font-medium text-ink-soft">Appareils</span>
           <div className="mt-1 flex flex-wrap gap-2">
             {APPAREILS.map((appareil) => {
               const selectionne = (value.appareil ?? []).includes(appareil.valeur);
@@ -357,10 +357,10 @@ export function ConditionFields({ value, onChange }: ConditionFieldsProps) {
                   type="button"
                   onClick={() => majAppareils(appareil.valeur)}
                   aria-pressed={selectionne}
-                  className={`rounded-md px-3 py-1 text-xs font-semibold ${
+                  className={`rounded-control px-3 py-1 text-xs font-semibold ${
                     selectionne
-                      ? 'bg-indigo-600 text-white'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                      ? 'bg-signal text-white'
+                      : 'bg-paper-deep text-ink hover:bg-line'
                   }`}
                 >
                   {appareil.libelle}
@@ -374,7 +374,7 @@ export function ConditionFields({ value, onChange }: ConditionFieldsProps) {
       {actives.scans && (
         <div className="grid grid-cols-2 gap-3">
           <label className="block">
-            <span className="text-xs font-medium text-gray-600">À partir de (scans)</span>
+            <span className="text-xs font-medium text-ink-soft">À partir de (scans)</span>
             <input
               type="number"
               min={0}
@@ -383,11 +383,11 @@ export function ConditionFields({ value, onChange }: ConditionFieldsProps) {
                 const v = Number.parseInt(e.target.value, 10);
                 onChange({ ...value, minScansTotal: Number.isFinite(v) ? v : 0 });
               }}
-              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-control border border-ink-mute px-3 py-2 text-sm"
             />
           </label>
           <label className="block">
-            <span className="text-xs font-medium text-gray-600">Jusqu'à (exclu)</span>
+            <span className="text-xs font-medium text-ink-soft">Jusqu'à (exclu)</span>
             <input
               type="number"
               min={1}
@@ -401,16 +401,16 @@ export function ConditionFields({ value, onChange }: ConditionFieldsProps) {
                 });
               }}
               placeholder="illimité"
-              className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-control border border-ink-mute px-3 py-2 text-sm"
             />
           </label>
         </div>
       )}
       {actives.scansAppareil && (
-        <div className="rounded-md border border-amber-200 bg-amber-50 p-3">
+        <div className="rounded-control border border-warn/40 bg-warn-soft p-3">
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
-              <span className="text-xs font-medium text-gray-700">
+              <span className="text-xs font-medium text-ink">
                 À partir du scan n°
               </span>
               <input
@@ -428,11 +428,11 @@ export function ConditionFields({ value, onChange }: ConditionFieldsProps) {
                   });
                 }}
                 placeholder="3"
-                className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-control border border-ink-mute px-3 py-2 text-sm"
               />
             </label>
             <label className="block">
-              <span className="text-xs font-medium text-gray-700">
+              <span className="text-xs font-medium text-ink">
                 Avant le scan n° (exclu)
               </span>
               <input
@@ -452,11 +452,11 @@ export function ConditionFields({ value, onChange }: ConditionFieldsProps) {
                   });
                 }}
                 placeholder="illimité"
-                className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-control border border-ink-mute px-3 py-2 text-sm"
               />
             </label>
           </div>
-          <p className="mt-2 text-[11px] text-amber-800">
+          <p className="mt-2 text-xs text-warn">
             ⓘ Nécessite le consentement du visiteur. Ce QR affichera un écran d'accord
             au premier scan ; en cas de refus, la règle est simplement ignorée. Le
             compteur est propre à chaque appareil (cookie), pas à chaque personne.
